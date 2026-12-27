@@ -2,1170 +2,366 @@
 <html lang="en">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>NK Trader — Private Gold & Forex Terminal</title>
-  <meta name="theme-color" content="#0B0B0D" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>NK TRADER — Live Intel</title>
   <style>
-    :root {
-      --bg: #0B0B0D;
-      --surface: #141418;
-      --surface-2: #1C1C22;
-      --border: #24242C;
-      --text: #F5F5F7;
-      --muted: #9CA3AF;
-      --accent: #C8FF00;
-      --danger: #FF453A;
-      --amber: #FFB800;
-    }
-
-    * {
-      box-sizing: border-box;
-      margin: 0;
-      padding: 0;
-      -webkit-tap-highlight-color: transparent;
-    }
-
-    body {
-      background: var(--bg);
-      color: var(--text);
-      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
-      min-height: 100vh;
-      display: flex;
-      justify-content: center;
-    }
-
-    .app-shell {
-      width: 100%;
-      max-width: 480px;
-      min-height: 100vh;
-      background: var(--bg);
-      position: relative;
-      padding-bottom: 84px;
-    }
-
-    /* Header */
-    .topbar {
-      position: sticky;
-      top: 0;
-      z-index: 20;
-      background: rgba(11, 11, 13, 0.94);
-      backdrop-filter: blur(10px);
-      border-bottom: 1px solid var(--border);
-      padding: 14px 16px;
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-    }
-
-    .brand {
-      display: flex;
-      align-items: center;
-      gap: 8px;
-      font-weight: 800;
-      letter-spacing: 0.4px;
-      font-size: 16px;
-    }
-
-    .brand-dot {
-      width: 10px;
-      height: 10px;
-      border-radius: 50%;
-      background: var(--accent);
-      box-shadow: 0 0 10px rgba(200, 255, 0, 0.7);
-    }
-
-    .badge-live {
-      font-size: 10px;
-      font-weight: 700;
-      padding: 3px 8px;
-      border-radius: 999px;
-      background: rgba(200, 255, 0, 0.12);
-      color: var(--accent);
-      border: 1px solid rgba(200, 255, 0, 0.35);
-    }
-
-    .btn-icon {
-      background: var(--surface);
-      color: var(--text);
-      border: 1px solid var(--border);
-      padding: 6px 10px;
-      border-radius: 8px;
-      font-size: 12px;
-      font-weight: 600;
-      cursor: pointer;
-    }
-
-    /* Auth Gate */
-    .auth-screen {
-      padding: 28px 18px;
-      display: flex;
-      flex-direction: column;
-      justify-content: center;
-      min-height: 92vh;
-    }
-
-    .auth-card {
-      background: var(--surface);
-      border: 1px solid var(--border);
-      border-radius: 18px;
-      padding: 22px 18px;
-    }
-
-    .auth-title {
-      text-align: center;
-      font-size: 22px;
-      font-weight: 800;
-      margin-bottom: 4px;
-    }
-
-    .auth-sub {
-      text-align: center;
-      color: var(--muted);
-      font-size: 12px;
-      margin-bottom: 16px;
-    }
-
-    .pill-note {
-      text-align: center;
-      font-size: 11px;
-      font-weight: 600;
-      color: var(--accent);
-      background: rgba(200, 255, 0, 0.08);
-      border: 1px solid rgba(200, 255, 0, 0.25);
-      border-radius: 999px;
-      padding: 6px 12px;
-      margin-bottom: 16px;
-    }
-
-    .auth-tabs {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      background: var(--bg);
-      border: 1px solid var(--border);
-      border-radius: 12px;
-      padding: 4px;
-      margin-bottom: 16px;
-      gap: 4px;
-    }
-
-    .auth-tab {
-      border: none;
-      background: transparent;
-      color: var(--muted);
-      font-weight: 700;
-      font-size: 13px;
-      padding: 10px;
-      border-radius: 9px;
-      cursor: pointer;
-    }
-
-    .auth-tab.active {
-      background: var(--accent);
-      color: #0B0B0D;
-    }
-
-    .field {
-      margin-bottom: 12px;
-    }
-
-    .field label {
-      display: block;
-      font-size: 12px;
-      color: var(--muted);
-      margin-bottom: 6px;
-      font-weight: 600;
-    }
-
-    .field input,
-    .field select,
-    .field textarea {
-      width: 100%;
-      background: var(--bg);
-      border: 1px solid var(--border);
-      border-radius: 10px;
-      color: var(--text);
-      padding: 12px;
-      font-size: 14px;
-      outline: none;
-    }
-
-    .field input:focus,
-    .field textarea:focus {
-      border-color: var(--accent);
-    }
-
-    .btn-primary {
-      width: 100%;
-      background: var(--accent);
-      color: #0B0B0D;
-      border: none;
-      border-radius: 11px;
-      padding: 13px;
-      font-size: 14px;
-      font-weight: 800;
-      cursor: pointer;
-      margin-top: 6px;
-    }
-
-    .btn-secondary {
-      width: 100%;
-      background: var(--surface-2);
-      color: var(--text);
-      border: 1px solid var(--border);
-      border-radius: 11px;
-      padding: 11px;
-      font-size: 13px;
-      font-weight: 700;
-      cursor: pointer;
-      margin-top: 8px;
-    }
-
-    .owner-hint {
-      margin-top: 14px;
-      padding: 10px 12px;
-      border-radius: 10px;
-      background: var(--bg);
-      border: 1px solid var(--border);
-      font-size: 11px;
-      color: var(--muted);
-      line-height: 1.5;
-    }
-
-    .owner-hint strong {
-      color: var(--amber);
-    }
-
-    /* Alert Banner */
-    .alert-banner {
-      margin: 12px 14px 4px;
-      padding: 11px 13px;
-      border-radius: 12px;
-      background: rgba(255, 69, 58, 0.12);
-      border: 1px solid rgba(255, 69, 58, 0.45);
-      display: flex;
-      gap: 10px;
-      align-items: flex-start;
-    }
-
-    .alert-tag {
-      background: var(--danger);
-      color: #fff;
-      font-size: 10px;
-      font-weight: 800;
-      padding: 3px 7px;
-      border-radius: 6px;
-      white-space: nowrap;
-      margin-top: 2px;
-    }
-
-    .alert-text {
-      font-size: 12px;
-      line-height: 1.45;
-      color: var(--text);
-    }
-
-    /* Content */
-    .section {
-      padding: 12px 14px;
-    }
-
-    .chips-row {
-      display: flex;
-      gap: 8px;
-      overflow-x: auto;
-      padding-bottom: 6px;
-      scrollbar-width: none;
-    }
-
-    .chips-row::-webkit-scrollbar {
-      display: none;
-    }
-
-    .chip {
-      border: 1px solid var(--border);
-      background: var(--surface);
-      color: var(--muted);
-      padding: 8px 13px;
-      border-radius: 999px;
-      font-size: 12px;
-      font-weight: 700;
-      white-space: nowrap;
-      cursor: pointer;
-    }
-
-    .chip.active {
-      background: var(--accent);
-      color: #0B0B0D;
-      border-color: var(--accent);
-    }
-
-    .tf-row {
-      display: grid;
-      grid-template-columns: repeat(4, 1fr);
-      gap: 6px;
-      margin: 10px 0 12px;
-    }
-
-    .tf-btn {
-      background: var(--surface);
-      border: 1px solid var(--border);
-      color: var(--muted);
-      padding: 8px 0;
-      border-radius: 9px;
-      font-size: 12px;
-      font-weight: 700;
-      cursor: pointer;
-    }
-
-    .tf-btn.active {
-      border-color: var(--accent);
-      color: var(--accent);
-      background: rgba(200, 255, 0, 0.08);
-    }
-
-    /* Live Chart Container */
-    .chart-card {
-      background: var(--surface);
-      border: 1px solid var(--border);
-      border-radius: 14px;
-      overflow: hidden;
-      margin-bottom: 12px;
-    }
-
-    .chart-head {
-      padding: 10px 12px;
-      border-bottom: 1px solid var(--border);
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      font-size: 12px;
-      font-weight: 700;
-    }
-
-    #tv_chart_box {
-      width: 100%;
-      height: 360px;
-      background: var(--bg);
-    }
-
-    /* Signal Card */
-    .card {
-      background: var(--surface);
-      border: 1px solid var(--border);
-      border-radius: 14px;
-      padding: 14px;
-      margin-bottom: 12px;
-    }
-
-    .sig-top {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      margin-bottom: 12px;
-    }
-
-    .sig-pair {
-      font-size: 18px;
-      font-weight: 800;
-    }
-
-    .sig-badge {
-      font-size: 12px;
-      font-weight: 800;
-      padding: 5px 10px;
-      border-radius: 8px;
-    }
-
-    .buy {
-      background: rgba(200, 255, 0, 0.14);
-      color: var(--accent);
-      border: 1px solid rgba(200, 255, 0, 0.4);
-    }
-
-    .sell {
-      background: rgba(255, 69, 58, 0.14);
-      color: var(--danger);
-      border: 1px solid rgba(255, 69, 58, 0.4);
-    }
-
-    .neutral {
-      background: rgba(255, 184, 0, 0.14);
-      color: var(--amber);
-      border: 1px solid rgba(255, 184, 0, 0.4);
-    }
-
-    .levels-grid {
-      display: grid;
-      grid-template-columns: repeat(2, 1fr);
-      gap: 8px;
-      margin-bottom: 12px;
-    }
-
-    .level-box {
-      background: var(--bg);
-      border: 1px solid var(--border);
-      border-radius: 10px;
-      padding: 9px 10px;
-    }
-
-    .level-lbl {
-      font-size: 10px;
-      color: var(--muted);
-      font-weight: 600;
-      margin-bottom: 2px;
-    }
-
-    .level-val {
-      font-size: 14px;
-      font-weight: 800;
-    }
-
-    .tags {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 6px;
-      margin-bottom: 10px;
-    }
-
-    .tag {
-      font-size: 10px;
-      font-weight: 700;
-      padding: 4px 8px;
-      border-radius: 6px;
-      background: var(--surface-2);
-      border: 1px solid var(--border);
-      color: var(--muted);
-    }
-
-    .summary-txt {
-      font-size: 12px;
-      line-height: 1.55;
-      color: var(--text);
-      margin-bottom: 10px;
-    }
-
-    /* News Cards */
-    .news-head {
-      display: flex;
-      justify-content: space-between;
-      align-items: flex-start;
-      gap: 8px;
-      margin-bottom: 8px;
-    }
-
-    .news-title {
-      font-size: 14px;
-      font-weight: 800;
-      line-height: 1.35;
-    }
-
-    .news-meta {
-      font-size: 11px;
-      color: var(--muted);
-      margin-bottom: 10px;
-    }
-
-    .news-row {
-      background: var(--bg);
-      border: 1px solid var(--border);
-      border-radius: 10px;
-      padding: 9px 11px;
-      margin-bottom: 7px;
-      font-size: 12px;
-      line-height: 1.5;
-    }
-
-    .news-row strong {
-      color: var(--accent);
-    }
-
-    /* Owner Panel */
-    .user-row {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      gap: 10px;
-      background: var(--bg);
-      border: 1px solid var(--border);
-      border-radius: 11px;
-      padding: 10px;
-      margin-bottom: 8px;
-    }
-
-    .user-email {
-      font-size: 12px;
-      font-weight: 700;
-      word-break: break-all;
-    }
-
-    .user-status {
-      font-size: 10px;
-      font-weight: 800;
-      margin-top: 3px;
-    }
-
-    .user-actions {
-      display: flex;
-      gap: 5px;
-      flex-shrink: 0;
-    }
-
-    .mini-btn {
-      border: none;
-      border-radius: 7px;
-      padding: 6px 8px;
-      font-size: 11px;
-      font-weight: 800;
-      cursor: pointer;
-    }
-
-    .btn-ok { background: var(--accent); color: #0B0B0D; }
-    .btn-rej { background: var(--amber); color: #0B0B0D; }
-    .btn-blk { background: var(--danger); color: #fff; }
-
-    /* Bottom Nav */
-    .bottom-nav {
-      position: fixed;
-      bottom: 0;
-      left: 50%;
-      transform: translateX(-50%);
-      width: 100%;
-      max-width: 480px;
-      background: rgba(14, 14, 18, 0.96);
-      backdrop-filter: blur(12px);
-      border-top: 1px solid var(--border);
-      display: flex;
-      justify-content: space-around;
-      padding: 10px 8px 14px;
-      z-index: 30;
-    }
-
-    .nav-btn {
-      background: transparent;
-      border: none;
-      color: var(--muted);
-      font-size: 11px;
-      font-weight: 700;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      gap: 4px;
-      cursor: pointer;
-      padding: 4px 14px;
-      border-radius: 10px;
-    }
-
-    .nav-btn.active {
-      color: var(--accent);
-      background: rgba(200, 255, 0, 0.09);
-    }
-
-    /* Modal */
-    .modal-bg {
-      position: fixed;
-      inset: 0;
-      background: rgba(0, 0, 0, 0.78);
-      display: none;
-      align-items: center;
-      justify-content: center;
-      padding: 18px;
-      z-index: 50;
-    }
-
-    .modal-box {
-      width: 100%;
-      max-width: 420px;
-      background: var(--surface);
-      border: 1px solid var(--border);
-      border-radius: 16px;
-      padding: 16px;
-    }
-
-    .wa-preview {
-      background: var(--bg);
-      border: 1px dashed var(--accent);
-      border-radius: 12px;
-      padding: 12px;
-      font-size: 12px;
-      line-height: 1.55;
-      white-space: pre-wrap;
-      margin: 10px 0 12px;
-      color: var(--text);
-    }
-
-    .hidden { display: none !important; }
+    :root{
+      --bg:#090b0a; --card:#111513; --line:#212924;
+      --lime:#a3ff12; --text:#eef4ef; --muted:#95a399;
+      --red:#ff4d4d; --amber:#ffb020; --ok:#22c55e;
+    }
+    *{box-sizing:border-box}
+    body{margin:0;background:var(--bg);color:var(--text);font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif}
+    header{position:sticky;top:0;z-index:10;background:rgba(9,11,10,.94);backdrop-filter:blur(8px);border-bottom:1px solid var(--line);padding:12px 14px;display:flex;align-items:center;justify-content:space-between;gap:8px}
+    .brand{display:flex;align-items:center;gap:8px;font-weight:800;letter-spacing:.4px}
+    .dot{width:9px;height:9px;border-radius:50%;background:var(--lime);box-shadow:0 0 10px var(--lime)}
+    .pill{font-size:11px;padding:3px 8px;border-radius:999px;border:1px solid var(--line);color:var(--muted)}
+    .btn{background:var(--card);color:var(--text);border:1px solid var(--line);border-radius:10px;padding:7px 11px;font-size:12px;font-weight:600;cursor:pointer}
+    .btn.lime{background:var(--lime);color:#090b0a;border-color:var(--lime)}
+    .wrap{max-width:920px;margin:0 auto;padding:14px 14px 86px}
+    .gate{max-width:420px;margin:48px auto;background:var(--card);border:1px solid var(--line);border-radius:16px;padding:20px}
+    .gate input{width:100%;padding:11px 12px;border-radius:10px;border:1px solid var(--line);background:#0b0e0c;color:var(--text);margin:10px 0 12px}
+    .alert{background:#1c1111;border:1px solid #4d2222;color:#ffd2d2;border-radius:12px;padding:11px 12px;font-size:13px;margin-bottom:12px}
+    .tabs{display:flex;gap:8px;overflow:auto;padding-bottom:6px;margin-bottom:12px}
+    .tab{white-space:nowrap;padding:8px 12px;border-radius:999px;border:1px solid var(--line);background:var(--card);color:var(--muted);font-size:12px;font-weight:700;cursor:pointer}
+    .tab.active{background:var(--lime);color:#090b0a;border-color:var(--lime)}
+    .grid{display:grid;gap:10px}
+    .card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:13px}
+    .row{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}
+    .title{font-weight:700;font-size:15px}
+    .meta{font-size:12px;color:var(--muted)}
+    .badge{font-size:11px;font-weight:700;padding:3px 8px;border-radius:999px}
+    .high{background:#2d1215;color:#ff8a8a;border:1px solid #632329}
+    .med{background:#2b200d;color:#ffd17a;border:1px solid #664914}
+    .info{background:#12222d;color:#8fd3ff;border:1px solid #234b66}
+    .kpis{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:10px 0}
+    .kpi{background:#0b0e0c;border:1px solid var(--line);border-radius:10px;padding:8px}
+    .kpi span{display:block;font-size:11px;color:var(--muted)}
+    .kpi strong{font-size:14px}
+    .box{background:#0b0e0c;border-left:3px solid var(--lime);border-radius:8px;padding:9px 10px;font-size:12.5px;line-height:1.45;margin-top:7px}
+    .box.warn{border-left-color:var(--amber)}
+    .box.result{border-left-color:var(--ok)}
+    .tv{height:430px;border-radius:14px;overflow:hidden;border:1px solid var(--line);background:#0b0e0c}
+    .nav{position:fixed;bottom:0;left:0;right:0;background:rgba(9,11,10,.96);border-top:1px solid var(--line);display:grid;grid-template-columns:repeat(3,1fr);padding:8px 6px}
+    .nav button{background:none;border:0;color:var(--muted);font-weight:700;font-size:12px;cursor:pointer;padding:6px}
+    .nav button.active{color:var(--lime)}
+    .hidden{display:none}
+    .err{color:#ff9d9d;font-size:12px;margin-top:6px}
   </style>
 </head>
 <body>
-  <div class="app-shell">
-    <!-- AUTH GATE -->
-    <div id="authScreen" class="auth-screen">
-      <div class="auth-card">
-        <div class="auth-title"><span style="color: var(--accent);">●</span> NK TRADER</div>
-        <div class="auth-sub">PRIVATE GOLD & FOREX TERMINAL</div>
-        <div class="pill-note">Sirf Manzoor Shuda (Approved) Members Ke Liye</div>
-
-        <div class="auth-tabs">
-          <button id="tabLogin" class="auth-tab active" onclick="setAuthMode('login')">Login Karein</button>
-          <button id="tabSignup" class="auth-tab" onclick="setAuthMode('signup')">Naya Account</button>
-        </div>
-
-        <div class="field">
-          <label>Email Address</label>
-          <input id="authEmail" type="email" placeholder="misal: trader@gmail.com" />
-        </div>
-        <div class="field">
-          <label>Password</label>
-          <input id="authPass" type="password" placeholder="Apna password likhein" />
-        </div>
-
-        <button id="authSubmitBtn" class="btn-primary" onclick="handleAuth()">Andar Daakhil Hon (Login)</button>
-        <div id="authMsg" style="font-size:12px;color:var(--danger);margin-top:10px;text-align:center;"></div>
-
-        <div class="owner-hint">
-          <strong>Owner Access:</strong> <code>nk0966025@gmail.com</code> se kisi bhi password ke sath seedha login ho kar Owner Panel khol sakte hain. Naye signups automatically <strong>PENDING</strong> honge.
-        </div>
-      </div>
+  <header>
+    <div class="brand"><span class="dot"></span>NK TRADER <span class="pill" id="tzPill">Riyadh Time</span></div>
+    <div style="display:flex;gap:6px;align-items:center">
+      <button class="btn" id="refreshBtn">Sync</button>
+      <button class="btn hidden" id="logoutBtn">Logout</button>
     </div>
+  </header>
 
-    <!-- PENDING SCREEN -->
-    <div id="pendingScreen" class="auth-screen hidden">
-      <div class="auth-card" style="text-align:center;">
-        <div style="font-size:38px;margin-bottom:8px;">⏳</div>
-        <div class="auth-title" style="color:var(--amber);">Approval Baqi Hai</div>
-        <p style="font-size:13px;color:var(--muted);line-height:1.6;margin:10px 0 18px;">
-          Aapka account (<strong id="pendingEmail" style="color:var(--text);"></strong>) abhi Owner approval ke intezar mein hai. Manzoori milne ke baad hi aapko Gold & Forex charts aur news access milenge.
-        </p>
-        <button class="btn-secondary" onclick="logout()">Logout Karein</button>
-      </div>
-    </div>
+  <div class="wrap">
+    <!-- LOGIN GATE -->
+    <section id="gate" class="gate">
+      <h2 style="margin:0 0 6px">Owner Access</h2>
+      <div class="meta">Enter authorized email to open live intelligence.</div>
+      <input id="emailInput" type="email" placeholder="nk0966025@gmail.com" />
+      <button class="btn lime" style="width:100%" id="loginBtn">Continue</button>
+      <div id="gateErr" class="err"></div>
+    </section>
 
     <!-- MAIN APP -->
-    <div id="mainApp" class="hidden">
-      <header class="topbar">
-        <div class="brand">
-          <span class="brand-dot"></span>
-          <span>NK TRADER</span>
-          <span class="badge-live">LIVE</span>
-        </div>
-        <button class="btn-icon" onclick="logout()">Logout</button>
-      </header>
-
-      <!-- Proactive News Alert Banner -->
-      <div class="alert-banner">
-        <div class="alert-tag">ALERT</div>
-        <div id="bannerText" class="alert-text">
-          High Impact Warning: US CPI & FOMC news se pehle Gold (XAU/USD) mein tez utar-charhao aa sakta hai. Risk management lazmi rakhein.
-        </div>
+    <main id="app" class="hidden">
+      <div class="alert">
+        <b>Scenario Disclaimer:</b> Actual vs Forecast comparison aur geopolitical rules sirf probability/volatility dikhate hain — guaranteed signal nahi.
       </div>
 
-      <!-- TAB 1: SCANNER -->
-      <div id="tabScanner" class="section">
-        <div id="pairChips" class="chips-row"></div>
-        <div id="tfRow" class="tf-row"></div>
-
-        <div class="chart-card">
-          <div class="chart-head">
-            <span id="chartTitle">XAU/USD • M15 Live Chart</span>
-            <span style="color:var(--accent);font-size:10px;">TradingView Real-Time</span>
-          </div>
-          <div id="tv_chart_box"></div>
+      <!-- NEWS / CALENDAR TAB -->
+      <section id="tab-news">
+        <div class="tabs" id="filters">
+          <button class="tab active" data-f="all">All Live</button>
+          <button class="tab" data-f="calendar">Economic Calendar</button>
+          <button class="tab" data-f="wire">Global & War Wire</button>
         </div>
+        <div class="meta" id="syncStatus" style="margin-bottom:10px">Syncing live feeds...</div>
+        <div class="grid" id="feedList"></div>
+      </section>
 
+      <!-- SCANNER TAB -->
+      <section id="tab-scanner" class="hidden">
+        <div class="tv" id="tvChart"></div>
+      </section>
+
+      <!-- OWNER TAB -->
+      <section id="tab-owner" class="hidden">
         <div class="card">
-          <div class="sig-top">
-            <div>
-              <div id="sigPair" class="sig-pair">XAU/USD</div>
-              <div id="sigMeta" style="font-size:11px;color:var(--muted);">M15 • Confidence: 82%</div>
-            </div>
-            <div id="sigDir" class="sig-badge buy">BUY SETUP</div>
-          </div>
-
-          <div class="levels-grid">
-            <div class="level-box">
-              <div class="level-lbl">ENTRY ZONE</div>
-              <div id="sigEntry" class="level-val">Live Market</div>
-            </div>
-            <div class="level-box">
-              <div class="level-lbl">STOP LOSS (SL)</div>
-              <div id="sigSL" class="level-val" style="color:var(--danger);">Structure Below</div>
-            </div>
-            <div class="level-box">
-              <div class="level-lbl">TAKE PROFIT 1</div>
-              <div id="sigTP1" class="level-val" style="color:var(--accent);">1:1.5 R:R</div>
-            </div>
-            <div class="level-box">
-              <div class="level-lbl">TAKE PROFIT 2</div>
-              <div id="sigTP2" class="level-val" style="color:var(--accent);">1:2.5 R:R</div>
-            </div>
-          </div>
-
-          <div id="sigTags" class="tags"></div>
-          <div id="sigSummary" class="summary-txt"></div>
-
-          <button class="btn-primary" onclick="openShareModal()">WhatsApp Signal Share</button>
+          <div class="title">Feed Sources & Refresh</div>
+          <div class="meta" style="margin-top:4px">Auto-refresh every 120 seconds. Timezone: Asia/Riyadh (local device).</div>
+          <div class="box" id="sourceDiag">Checking endpoints...</div>
         </div>
-      </div>
-
-      <!-- TAB 2: NEWS -->
-      <div id="tabNews" class="section hidden">
-        <div class="chips-row" style="margin-bottom:10px;">
-          <button class="chip active" onclick="filterNews('ALL', this)">All News</button>
-          <button class="chip" onclick="filterNews('HIGH', this)">High Impact</button>
-          <button class="chip" onclick="filterNews('MEDIUM', this)">Medium Impact</button>
-          <button class="chip" onclick="filterNews('GOLD', this)">Gold & USD</button>
-        </div>
-        <div id="newsList"></div>
-      </div>
-
-      <!-- TAB 3: OWNER -->
-      <div id="tabOwner" class="section hidden">
-        <div class="card">
-          <div style="font-size:15px;font-weight:800;margin-bottom:4px;">Owner Admin Panel</div>
-          <div style="font-size:11px;color:var(--muted);margin-bottom:12px;">
-            Owner: nk0966025@gmail.com — Naye users ko Approve, Reject ya Block karein.
-          </div>
-          <div id="ownerUsersList"></div>
-        </div>
-
-        <div class="card">
-          <div style="font-size:14px;font-weight:800;margin-bottom:8px;">News Alert Broadcast</div>
-          <div class="field">
-            <textarea id="broadcastInput" rows="3" placeholder="Roman Urdu mein naya alert likhein..."></textarea>
-          </div>
-          <button class="btn-primary" onclick="updateBanner()">Alert Banner Update Karein</button>
-        </div>
-      </div>
-
-      <!-- BOTTOM NAV -->
-      <nav class="bottom-nav">
-        <button id="navScanner" class="nav-btn active" onclick="switchTab('scanner')">
-          <span style="font-size:16px;">📈</span>
-          <span>Scanner</span>
-        </button>
-        <button id="navNews" class="nav-btn" onclick="switchTab('news')">
-          <span style="font-size:16px;">📰</span>
-          <span>News</span>
-        </button>
-        <button id="navOwner" class="nav-btn hidden" onclick="switchTab('owner')">
-          <span style="font-size:16px;">🛡️</span>
-          <span>Owner</span>
-        </button>
-      </nav>
-    </div>
+      </section>
+    </main>
   </div>
 
-  <!-- WHATSAPP SHARE MODAL -->
-  <div id="shareModal" class="modal-bg" onclick="closeShareModal(event)">
-    <div class="modal-box">
-      <div style="font-size:15px;font-weight:800;">NK TRADER — WhatsApp Signal Card</div>
-      <div id="waText" class="wa-preview"></div>
-      <button class="btn-primary" onclick="copyWaText()">Copy Signal Text</button>
-      <button class="btn-secondary" onclick="document.getElementById('shareModal').style.display='none'">Band Karein</button>
-    </div>
-  </div>
-
-  <!-- Official TradingView Live Widget Script -->
-  <script type="text/javascript" src="https://s3.tradingview.com/tv.js"></script>
+  <nav class="nav hidden" id="bottomNav">
+    <button class="active" data-tab="news">News & Data</button>
+    <button data-tab="scanner">Scanner</button>
+    <button data-tab="owner">Owner</button>
+  </nav>
 
   <script>
-    const OWNER_EMAIL = 'nk0966025@gmail.com';
-    const PAIRS = ['XAU/USD', 'EUR/USD', 'GBP/USD', 'USD/JPY', 'WTI', 'BTC/USD'];
-    const TIMEFRAMES = ['M5', 'M15', 'H1', 'H4'];
+    const OWNER_EMAIL = "nk0966025@gmail.com";
+    const STORAGE_KEY = "nk_trader_auth_email";
 
-    const TV_SYMBOLS = {
-      'XAU/USD': 'OANDA:XAUUSD',
-      'EUR/USD': 'FX:EURUSD',
-      'GBP/USD': 'FX:GBPUSD',
-      'USD/JPY': 'FX:USDJPY',
-      'WTI': 'TVC:USOIL',
-      'BTC/USD': 'BINANCE:BTCUSDT'
-    };
-
-    const TV_INTERVALS = { M5: '5', M15: '15', H1: '60', H4: '240' };
-
-    const SIGNAL_INFO = {
-      'XAU/USD': { dir: 'BUY SETUP', cls: 'buy', conf: '82%', entry: 'Demand Zone Retest', sl: 'Swing Low Ke Neeche', tp1: '1:1.5 R:R', tp2: '1:2.5 R:R', tags: ['Gold Safe Haven', 'Liquidity Sweep', 'USD Watch'], summary: 'Gold (XAU/USD) par live TradingView chart dekh kar confirmation candle ka intezar karein. High impact US news ke dauran spread aur volatility barh sakti hai.' },
-      'EUR/USD': { dir: 'SELL SETUP', cls: 'sell', conf: '74%', entry: 'Supply Zone Pullback', sl: 'Recent High Ke Upar', tp1: '1:1.5 R:R', tp2: '1:2.2 R:R', tags: ['DXY Correlation', 'Resistance Hold', 'London Session'], summary: 'EUR/USD par Dollar index (DXY) ke sath ulta taluq hota hai. Agar US data strong aaye to pressure neeche ki taraf reh sakta hai.' },
-      'GBP/USD': { dir: 'BUY SETUP', cls: 'buy', conf: '71%', entry: 'Support Bounce', sl: 'Prev Low Below', tp1: '1:1.5 R:R', tp2: '1:2.0 R:R', tags: ['UK Inflation Focus', 'Order Block', 'Momentum'], summary: 'GBP/USD tez move deta hai, is liye chhota lot size aur clear Stop Loss istemal karein.' },
-      'USD/JPY': { dir: 'BUY SETUP', cls: 'buy', conf: '78%', entry: 'Break & Retest', sl: 'Support Below', tp1: '1:1.5 R:R', tp2: '1:2.4 R:R', tags: ['Yield Driven', 'BoJ Watch', 'Trend Continuation'], summary: 'US bond yields barhne par USD/JPY aksar upar jata hai. Live candle structure zaroor dekhein.' },
-      'WTI': { dir: 'WATCH', cls: 'neutral', conf: '68%', entry: 'Range Breakout', sl: 'Range Mid/Edge', tp1: '1:1.5 R:R', tp2: '1:2.5 R:R', tags: ['OPEC+ Impact', 'Geopolitics', 'Inventory Data'], summary: 'Crude Oil par Middle East tensions aur OPEC+ faislon ka seedha asar parta hai.' },
-      'BTC/USD': { dir: 'BUY SETUP', cls: 'buy', conf: '76%', entry: 'EMA Pullback', sl: 'Support Below', tp1: '1:1.5 R:R', tp2: '1:3.0 R:R', tags: ['Risk-On Flow', 'High Volatility', '24/7 Market'], summary: 'BTC/USD 24 ghante open rehta hai. Leverage kam rakhein aur sirf confirmed setup par entry lein.' }
-    };
-
-    const NEWS_DATA = [
-      {
-        cat: 'HIGH', tags: ['HIGH', 'GOLD'],
-        title: 'US CPI (Inflation Data) Release',
-        impact: 'HIGH IMPACT', cls: 'sell',
-        time: 'Alert: 24h • 1h • 15m pehle',
-        what: 'America mein mehngai ki raftaar batata hai ke rozmarra ki cheezein kitni mehngi hui hain.',
-        why: 'Is data ki bunyad par Federal Reserve interest rates kam ya zyada karne ka faisla karta hai.',
-        goldUsd: 'Agar actual CPI Forecast se ZYADA aaye → USD Bullish, Gold Bearish. Agar KAM aaye → USD Bearish, Gold Bullish.',
-        vol: 'Historical Volatility: Release ke 15-30 minute mein Gold 150 se 350 pips tak move kar sakta hai.'
-      },
-      {
-        cat: 'HIGH', tags: ['HIGH', 'GOLD'],
-        title: 'US NFP (Non-Farm Payrolls)',
-        impact: 'HIGH IMPACT', cls: 'sell',
-        time: 'Alert: Har maah pehla Jumma',
-        what: 'America mein pichle mahine kitni nayi jobs paida hui, iska bara monthly data hai.',
-        why: 'Strong job market ka matlab economy mazboot hai, jis se Dollar ko support milta hai.',
-        goldUsd: 'NFP Forecast se ZYADA → USD Strong, Gold Pressure. NFP KAM → USD Weak, Gold Up.',
-        vol: 'Historical Volatility: Sharp spikes dono taraf (liquidity sweep) aate hain; pehle 5 min wait behtar hai.'
-      },
-      {
-        cat: 'HIGH', tags: ['HIGH', 'GOLD'],
-        title: 'FOMC Rate Decision & Fed Speech',
-        impact: 'HIGH IMPACT', cls: 'sell',
-        time: 'Alert: 24h • 1h • 15m pehle',
-        what: 'US Central Bank ka interest rate faisla aur Chairman ki live press conference.',
-        why: 'Poore Forex aur Gold market ki agli trend direction isi bayan se tay hoti hai.',
-        goldUsd: 'Hawkish (Rate high rakhne ka ishara) → USD Bullish, Gold Bearish. Dovish (Rate cut ishara) → Gold Bullish.',
-        vol: 'Historical Volatility: Pure din aur speech ke dauran bohot bari candles banti hain.'
-      },
-      {
-        cat: 'MEDIUM', tags: ['MEDIUM', 'GOLD'],
-        title: 'Middle East & Geopolitical Tensions',
-        impact: 'MEDIUM / HIGH', cls: 'neutral',
-        time: 'Proactive Geopolitics Watch',
-        what: 'Aalmi jung, sanctions, ya tension ke halaat mein bare investors safe assets ki taraf bhagte hain.',
-        why: 'Gold ko safe-haven mana jata hai aur Oil (WTI) supply risk ki wajah se mehnga hota hai.',
-        goldUsd: 'Tension barhne par → Gold aur WTI Bullish reh sakte hain; hal hone par profit booking hoti hai.',
-        vol: 'Historical Volatility: Achanak breaking news par spike aa sakti hai, is liye SL zaroori hai.'
-      },
-      {
-        cat: 'MEDIUM', tags: ['MEDIUM'],
-        title: 'OPEC+ Production Policy Meeting',
-        impact: 'MEDIUM IMPACT', cls: 'neutral',
-        time: 'Scheduled Energy Event',
-        what: 'Oil paida karne wale mulk faisla karte hain ke market mein kitna oil supply karna hai.',
-        why: 'Supply kam karne se oil ki qeemat barhti hai aur global inflation par bhi asar parta hai.',
-        goldUsd: 'Production cut → WTI Bullish. Supply barhana → WTI Bearish.',
-        vol: 'Historical Volatility: Oil pairs par tezi aati hai aur CAD currency bhi move karti hai.'
-      }
+    const EXPLAINERS = [
+      { match: /cpi|inflation/i, what: "Consumer prices ki monthly/yearly speed.", why: "Fed rate cut/hike ka sabse bada trigger.", rule: "Actual > Forecast => USD strong, Gold pressure. Actual < Forecast => Gold support." },
+      { match: /nfp|non-?farm|payroll|unemployment|jobless/i, what: "US labor market aur jobs data.", why: "Wage growth se inflation aur Fed stance badalta hai.", rule: "Strong jobs => USD bullish / XAU bearish; weak jobs => XAU bullish." },
+      { match: /fomc|rate|interest|fed|powell|ecb|boe/i, what: "Central bank policy decision ya speech.", why: "Liquidity aur yields direct shift hote hain.", rule: "Hawkish tone => Gold downside risk; dovish/cut => Gold upside." },
+      { match: /gdp/i, what: "Mulki economy ki total growth.", why: "Recession ya overheating ka signal.", rule: "Big beat => USD up; sharp miss => safe-haven/rate-cut debate." },
+      { match: /pce/i, what: "Fed ka preferred inflation gauge.", why: "FOMC meeting se pehle final check.", rule: "Higher than forecast => USD firm, Gold volatile." }
     ];
 
-    let authMode = 'login';
-    let selectedPair = 'XAU/USD';
-    let selectedTf = 'M15';
-    let activeNewsFilter = 'ALL';
+    let state = { filter: "all", calendar: [], wire: [], diag: [] };
 
-    function getUsers() {
-      const raw = localStorage.getItem('nk_users');
-      if (!raw) {
-        const seed = [
-          { email: 'ali.trader@gmail.com', status: 'PENDING' },
-          { email: 'usman.fx@gmail.com', status: 'APPROVED' }
-        ];
-        localStorage.setItem('nk_users', JSON.stringify(seed));
-        return seed;
-      }
-      return JSON.parse(raw);
+    function $(id){ return document.getElementById(id); }
+
+    function authCheck(){
+      const saved = localStorage.getItem(STORAGE_KEY);
+      const ok = saved && saved.trim().toLowerCase() === OWNER_EMAIL;
+      $("gate").classList.toggle("hidden", ok);
+      $("app").classList.toggle("hidden", !ok);
+      $("bottomNav").classList.toggle("hidden", !ok);
+      $("logoutBtn").classList.toggle("hidden", !ok);
+      if (ok) syncAll();
     }
 
-    function saveUsers(users) {
-      localStorage.setItem('nk_users', JSON.stringify(users));
-    }
-
-    function setAuthMode(mode) {
-      authMode = mode;
-      document.getElementById('tabLogin').classList.toggle('active', mode === 'login');
-      document.getElementById('tabSignup').classList.toggle('active', mode === 'signup');
-      document.getElementById('authSubmitBtn').textContent = mode === 'login' ? 'Andar Daakhil Hon (Login)' : 'Account Banayein (Request Approval)';
-      document.getElementById('authMsg').textContent = '';
-    }
-
-    function handleAuth() {
-      const email = document.getElementById('authEmail').value.trim().toLowerCase();
-      const pass = document.getElementById('authPass').value.trim();
-      const msg = document.getElementById('authMsg');
-
-      if (!email || !pass) {
-        msg.textContent = 'Meharbani karke Email aur Password dono likhein.';
+    $("loginBtn").onclick = () => {
+      const val = ($("emailInput").value || "").trim().toLowerCase();
+      if (val !== OWNER_EMAIL) {
+        $("gateErr").textContent = "Unauthorized email. Use owner account.";
         return;
       }
+      $("gateErr").textContent = "";
+      localStorage.setItem(STORAGE_KEY, val);
+      authCheck();
+    };
 
-      if (email === OWNER_EMAIL) {
-        localStorage.setItem('nk_session', email);
-        enterApp(email);
-        return;
+    $("logoutBtn").onclick = () => {
+      localStorage.removeItem(STORAGE_KEY);
+      authCheck();
+    };
+
+    document.querySelectorAll(".nav button").forEach(btn => {
+      btn.onclick = () => {
+        document.querySelectorAll(".nav button").forEach(b => b.classList.remove("active"));
+        btn.classList.add("active");
+        const t = btn.dataset.tab;
+        $("tab-news").classList.toggle("hidden", t !== "news");
+        $("tab-scanner").classList.toggle("hidden", t !== "scanner");
+        $("tab-owner").classList.toggle("hidden", t !== "owner");
+        if (t === "scanner") mountTV();
+      };
+    });
+
+    $("filters").addEventListener("click", e => {
+      const b = e.target.closest(".tab");
+      if (!b) return;
+      document.querySelectorAll("#filters .tab").forEach(x => x.classList.remove("active"));
+      b.classList.add("active");
+      state.filter = b.dataset.f;
+      renderFeed();
+    });
+
+    $("refreshBtn").onclick = () => syncAll();
+
+    function fmtLocal(iso){
+      const d = new Date(iso);
+      if (isNaN(d)) return "Time TBA";
+      return d.toLocaleString(undefined, { dateStyle: "medium", timeStyle: "short" });
+    }
+
+    function countdown(iso){
+      const diff = new Date(iso).getTime() - Date.now();
+      if (isNaN(diff)) return "";
+      if (diff <= 0) return "Released / Live";
+      const m = Math.floor(diff / 60000);
+      const h = Math.floor(m / 60);
+      const d = Math.floor(h / 24);
+      if (d > 0) return `In ${d}d ${h % 24}h`;
+      if (h > 0) return `In ${h}h ${m % 60}m`;
+      return `In ${m}m`;
+    }
+
+    function getExplainer(name){
+      return EXPLAINERS.find(x => x.match.test(name)) || {
+        what: "Macro/market release jo currency aur liquidity par asar daal sakti hai.",
+        why: "Surprise print se spreads aur slippage barh sakte hain.",
+        rule: "Actual vs Forecast deviation ke mutabik pehle 5-15 min volatility dekhein."
+      };
+    }
+
+    function compareResult(actual, forecast){
+      const a = parseFloat(actual), f = parseFloat(forecast);
+      if (Number.isNaN(a) || Number.isNaN(f)) return null;
+      if (a > f) return { tag: "BEAT (Above Forecast)", cls: "result" };
+      if (a < f) return { tag: "MISS (Below Forecast)", cls: "warn" };
+      return { tag: "INLINE (Matches Forecast)", cls: "" };
+    }
+
+    function classifyWire(title, desc){
+      const txt = `${title} ${desc}`.toLowerCase();
+      if (/war|strike|missile|sanction|ceasefire|red sea|strait|iran|israel|ukraine|russia|china|taiwan/.test(txt)) {
+        return { cat: "Geopolitical / Conflict", impact: "HIGH", rule: "Safe-haven demand (XAU/USD) aur oil/shipping spikes ka risk." };
       }
-
-      const users = getUsers();
-      let existing = users.find(u => u.email === email);
-
-      if (authMode === 'signup') {
-        if (!existing) {
-          existing = { email, status: 'PENDING' };
-          users.push(existing);
-          saveUsers(users);
-        }
-        localStorage.setItem('nk_session', email);
-        showPending(email);
-        return;
+      if (/fed|powell|ecb|boe|tariff|treasury|yield|inflation|rate/.test(txt)) {
+        return { cat: "Macro / Policy", impact: "MEDIUM", rule: "Rates & USD expectations shift ho sakti hain." };
       }
+      return { cat: "Global Wire", impact: "INFO", rule: "Headline risk check karein; direct breakout confirmation ka wait." };
+    }
 
-      if (!existing) {
-        existing = { email, status: 'PENDING' };
-        users.push(existing);
-        saveUsers(users);
-        localStorage.setItem('nk_session', email);
-        showPending(email);
-        return;
+    async function fetchCalendar(){
+      const now = new Date();
+      const from = new Date(now.getTime() - 24*3600*1000).toISOString().slice(0,10);
+      const to = new Date(now.getTime() + 7*24*3600*1000).toISOString().slice(0,10);
+      const url = `https://api.biquote.io/v1/calendar?from=${from}&to=${to}`;
+      try {
+        const res = await fetch(url, { cache: "no-store" });
+        if (!res.ok) throw new Error("HTTP " + res.status);
+        const data = await res.json();
+        const rows = Array.isArray(data) ? data : (data.data || data.events || []);
+        state.diag.push(`Calendar API: OK (${rows.length} items)`);
+        return rows.slice(0, 35).map(r => ({
+          kind: "calendar",
+          title: r.name || r.event || "Economic Event",
+          country: r.countryCode || r.country || "GLOBAL",
+          currency: r.currency || "",
+          time: r.time || r.date || "",
+          impact: (r.importance || r.impact || "medium").toUpperCase(),
+          actual: r.actual ?? "-",
+          forecast: r.forecast ?? "-",
+          previous: r.previous ?? "-"
+        }));
+      } catch (e) {
+        state.diag.push(`Calendar API: Fallback (${e.message})`);
+        return [];
       }
-
-      if (existing.status === 'APPROVED') {
-        localStorage.setItem('nk_session', email);
-        enterApp(email);
-      } else {
-        localStorage.setItem('nk_session', email);
-        showPending(email);
-      }
     }
 
-    function showPending(email) {
-      document.getElementById('authScreen').classList.add('hidden');
-      document.getElementById('mainApp').classList.add('hidden');
-      document.getElementById('pendingScreen').classList.remove('hidden');
-      document.getElementById('pendingEmail').textContent = email;
-    }
-
-    function enterApp(email) {
-      document.getElementById('authScreen').classList.add('hidden');
-      document.getElementById('pendingScreen').classList.add('hidden');
-      document.getElementById('mainApp').classList.remove('hidden');
-
-      const isOwner = email === OWNER_EMAIL;
-      document.getElementById('navOwner').classList.toggle('hidden', !isOwner);
-
-      const savedBanner = localStorage.getItem('nk_banner');
-      if (savedBanner) document.getElementById('bannerText').textContent = savedBanner;
-
-      renderPairChips();
-      renderTfButtons();
-      renderSignalCard();
-      renderTradingViewChart();
-      renderNews();
-      if (isOwner) renderOwnerUsers();
-    }
-
-    function logout() {
-      localStorage.removeItem('nk_session');
-      document.getElementById('mainApp').classList.add('hidden');
-      document.getElementById('pendingScreen').classList.add('hidden');
-      document.getElementById('authScreen').classList.remove('hidden');
-      document.getElementById('authMsg').textContent = '';
-    }
-
-    function switchTab(tab) {
-      document.getElementById('tabScanner').classList.toggle('hidden', tab !== 'scanner');
-      document.getElementById('tabNews').classList.toggle('hidden', tab !== 'news');
-      document.getElementById('tabOwner').classList.toggle('hidden', tab !== 'owner');
-
-      document.getElementById('navScanner').classList.toggle('active', tab === 'scanner');
-      document.getElementById('navNews').classList.toggle('active', tab === 'news');
-      document.getElementById('navOwner').classList.toggle('active', tab === 'owner');
-
-      if (tab === 'scanner') {
-        setTimeout(renderTradingViewChart, 100);
-      }
-      if (tab === 'owner') renderOwnerUsers();
-    }
-
-    function renderPairChips() {
-      const box = document.getElementById('pairChips');
-      box.innerHTML = '';
-      PAIRS.forEach(p => {
-        const b = document.createElement('button');
-        b.className = 'chip' + (p === selectedPair ? ' active' : '');
-        b.textContent = p;
-        b.onclick = () => {
-          selectedPair = p;
-          renderPairChips();
-          renderSignalCard();
-          renderTradingViewChart();
-        };
-        box.appendChild(b);
-      });
-    }
-
-    function renderTfButtons() {
-      const box = document.getElementById('tfRow');
-      box.innerHTML = '';
-      TIMEFRAMES.forEach(tf => {
-        const b = document.createElement('button');
-        b.className = 'tf-btn' + (tf === selectedTf ? ' active' : '');
-        b.textContent = tf;
-        b.onclick = () => {
-          selectedTf = tf;
-          renderTfButtons();
-          renderSignalCard();
-          renderTradingViewChart();
-        };
-        box.appendChild(b);
-      });
-    }
-
-    function renderTradingViewChart() {
-      const box = document.getElementById('tv_chart_box');
-      const symbol = TV_SYMBOLS[selectedPair] || 'OANDA:XAUUSD';
-      const interval = TV_INTERVALS[selectedTf] || '15';
-      document.getElementById('chartTitle').textContent = selectedPair + ' • ' + selectedTf + ' Live Chart';
-
-      box.innerHTML = '';
-      if (typeof TradingView !== 'undefined' && TradingView.widget) {
-        new TradingView.widget({
-          autosize: true,
-          symbol: symbol,
-          interval: interval,
-          timezone: 'Etc/UTC',
-          theme: 'dark',
-          style: '1',
-          locale: 'en',
-          toolbar_bg: '#0B0B0D',
-          enable_publishing: false,
-          hide_top_toolbar: false,
-          hide_side_toolbar: true,
-          allow_symbol_change: false,
-          container_id: 'tv_chart_box'
+    async function fetchWire(){
+      const rss = encodeURIComponent("https://news.un.org/feed/subscribe/en/news/all/rss.xml");
+      const url = `https://api.rss2json.com/v1/api.json?rss_url=${rss}`;
+      try {
+        const res = await fetch(url, { cache: "no-store" });
+        if (!res.ok) throw new Error("HTTP " + res.status);
+        const data = await res.json();
+        const items = data.items || [];
+        state.diag.push(`UN Wire RSS: OK (${items.length} items)`);
+        return items.slice(0, 20).map(it => {
+          const cleanDesc = (it.description || "").replace(/<[^>]*>/g, " ").replace(/\s+/g, " ").trim();
+          const info = classifyWire(it.title || "", cleanDesc);
+          return {
+            kind: "wire",
+            title: it.title || "Headline",
+            country: "GLOBAL",
+            category: info.cat,
+            impact: info.impact,
+            time: it.pubDate || "",
+            summary: cleanDesc.slice(0, 240),
+            rule: info.rule,
+            link: it.link || ""
+          };
         });
-      } else {
-        box.innerHTML = '<div style="padding:28px;text-align:center;color:#9CA3AF;font-size:12px;">Live TradingView Chart load ho raha hai... Internet connection check karein aur page GitHub Pages live link par kholein.</div>';
+      } catch (e) {
+        state.diag.push(`UN Wire RSS: Fallback (${e.message})`);
+        return [];
       }
     }
 
-    function renderSignalCard() {
-      const s = SIGNAL_INFO[selectedPair];
-      document.getElementById('sigPair').textContent = selectedPair;
-      document.getElementById('sigMeta').textContent = selectedTf + ' • Confidence: ' + s.conf;
-      const badge = document.getElementById('sigDir');
-      badge.textContent = s.dir;
-      badge.className = 'sig-badge ' + s.cls;
-
-      document.getElementById('sigEntry').textContent = s.entry;
-      document.getElementById('sigSL').textContent = s.sl;
-      document.getElementById('sigTP1').textContent = s.tp1;
-      document.getElementById('sigTP2').textContent = s.tp2;
-      document.getElementById('sigSummary').textContent = s.summary;
-
-      const tagsEl = document.getElementById('sigTags');
-      tagsEl.innerHTML = '';
-      s.tags.forEach(t => {
-        const sp = document.createElement('span');
-        sp.className = 'tag';
-        sp.textContent = t;
-        tagsEl.appendChild(sp);
-      });
+    async function syncAll(){
+      state.diag = [];
+      $("syncStatus").textContent = "Syncing live calendar & global wire...";
+      const [cal, wire] = await Promise.all([fetchCalendar(), fetchWire()]);
+      state.calendar = cal;
+      state.wire = wire;
+      $("syncStatus").textContent = `Last sync: ${new Date().toLocaleTimeString()} • Calendar: ${cal.length} • Wire: ${wire.length}`;
+      $("sourceDiag").innerHTML = state.diag.map(x => `<div>• ${x}</div>`).join("");
+      renderFeed();
     }
 
-    function filterNews(type, btn) {
-      activeNewsFilter = type;
-      btn.parentElement.querySelectorAll('.chip').forEach(c => c.classList.remove('active'));
-      btn.classList.add('active');
-      renderNews();
-    }
+    function renderFeed(){
+      const items = [
+        ...(state.filter === "wire" ? [] : state.calendar),
+        ...(state.filter === "calendar" ? [] : state.wire)
+      ].sort((a,b) => new Date(b.time || 0) - new Date(a.time || 0));
 
-    function renderNews() {
-      const list = document.getElementById('newsList');
-      list.innerHTML = '';
-      const filtered = NEWS_DATA.filter(n => activeNewsFilter === 'ALL' || n.tags.includes(activeNewsFilter));
-      filtered.forEach(n => {
-        const card = document.createElement('div');
-        card.className = 'card';
-        card.innerHTML =
-          '<div class="news-head">' +
-            '<div class="news-title">' + n.title + '</div>' +
-            '<div class="sig-badge ' + n.cls + '" style="font-size:9px;padding:3px 7px;white-space:nowrap;">' + n.impact + '</div>' +
-          '</div>' +
-          '<div class="news-meta">' + n.time + '</div>' +
-          '<div class="news-row"><strong>Kya Hai:</strong> ' + n.what + '</div>' +
-          '<div class="news-row"><strong>Kyun Zaroori Hai:</strong> ' + n.why + '</div>' +
-          '<div class="news-row"><strong>Gold & USD Asar:</strong> ' + n.goldUsd + '</div>' +
-          '<div class="news-row"><strong>Volatility:</strong> ' + n.vol + '</div>';
-        list.appendChild(card);
-      });
-    }
-
-    function renderOwnerUsers() {
-      const box = document.getElementById('ownerUsersList');
-      const users = getUsers();
-      box.innerHTML = '';
-      users.forEach((u, idx) => {
-        const color = u.status === 'APPROVED' ? '#C8FF00' : (u.status === 'BLOCKED' ? '#FF453A' : '#FFB800');
-        const row = document.createElement('div');
-        row.className = 'user-row';
-        row.innerHTML =
-          '<div>' +
-            '<div class="user-email">' + u.email + '</div>' +
-            '<div class="user-status" style="color:' + color + ';">' + u.status + '</div>' +
-          '</div>' +
-          '<div class="user-actions">' +
-            '<button class="mini-btn btn-ok" onclick="setUserStatus(' + idx + ', \'APPROVED\')">Approve</button>' +
-            '<button class="mini-btn btn-rej" onclick="setUserStatus(' + idx + ', \'PENDING\')">Wait</button>' +
-            '<button class="mini-btn btn-blk" onclick="setUserStatus(' + idx + ', \'BLOCKED\')">Block</button>' +
-          '</div>';
-        box.appendChild(row);
-      });
-    }
-
-    function setUserStatus(idx, status) {
-      const users = getUsers();
-      if (users[idx]) {
-        users[idx].status = status;
-        saveUsers(users);
-        renderOwnerUsers();
+      if (!items.length){
+        $("feedList").innerHTML = `<div class="card"><div class="title">Live feed abhi reach nahi hua</div><div class="meta" style="margin-top:4px">CORS/network ya weekend window ki wajah se empty aaya. Sync dubara dabayein ya Owner tab mein status check karein.</div></div>`;
+        return;
       }
+
+      $("feedList").innerHTML = items.map(it => {
+        const badgeCls = it.impact.includes("HIGH") ? "high" : it.impact.includes("MED") ? "med" : "info";
+        if (it.kind === "calendar"){
+          const exp = getExplainer(it.title);
+          const cmp = compareResult(it.actual, it.forecast);
+          return `
+            <article class="card">
+              <div class="row">
+                <span class="badge ${badgeCls}">${it.country} ${it.currency} • ${it.impact}</span>
+                <span class="meta">${fmtLocal(it.time)} • <b>${countdown(it.time)}</b></span>
+              </div>
+              <div class="title" style="margin-top:8px">${it.title}</div>
+              <div class="kpis">
+                <div class="kpi"><span>Actual (Result)</span><strong>${it.actual}</strong></div>
+                <div class="kpi"><span>Forecast</span><strong>${it.forecast}</strong></div>
+                <div class="kpi"><span>Previous</span><strong>${it.previous}</strong></div>
+              </div>
+              ${cmp ? `<div class="box result"><b>Result Status:</b> ${cmp.tag}</div>` : ""}
+              <div class="box"><b>Kya hai:</b> ${exp.what}<br><b>Kyun zaroori:</b> ${exp.why}</div>
+              <div class="box warn"><b>Possibility / Rule:</b> ${exp.rule}</div>
+            </article>
+          `;
+        }
+        return `
+          <article class="card">
+            <div class="row">
+              <span class="badge ${badgeCls}">${it.country} • ${it.category}</span>
+              <span class="meta">${fmtLocal(it.time)}</span>
+            </div>
+            <div class="title" style="margin-top:8px">${it.title}</div>
+            ${it.summary ? `<div class="meta" style="margin-top:6px;line-height:1.45">${it.summary}</div>` : ""}
+            <div class="box warn"><b>Market Possibility:</b> ${it.rule}</div>
+            ${it.link ? `<div style="margin-top:8px"><a href="${it.link}" target="_blank" rel="noopener" style="color:var(--lime);font-size:12px">Source open karein</a></div>` : ""}
+          </article>
+        `;
+      }).join("");
     }
 
-    function updateBanner() {
-      const val = document.getElementById('broadcastInput').value.trim();
-      if (!val) return;
-      localStorage.setItem('nk_banner', val);
-      document.getElementById('bannerText').textContent = val;
-      document.getElementById('broadcastInput').value = '';
-      alert('Alert Banner update ho gaya!');
+    let tvMounted = false;
+    function mountTV(){
+      if (tvMounted) return;
+      tvMounted = true;
+      const s = document.createElement("script");
+      s.src = "https://s3.tradingview.com/tv.js";
+      s.onload = () => {
+        new TradingView.widget({
+          container_id: "tvChart",
+          autosize: true,
+          symbol: "OANDA:XAUUSD",
+          interval: "15",
+          timezone: "Asia/Riyadh",
+          theme: "dark",
+          style: "1",
+          locale: "en"
+        });
+      };
+      document.body.appendChild(s);
     }
 
-    function openShareModal() {
-      const s = SIGNAL_INFO[selectedPair];
-      const text =
-        '🔥 NK TRADER — PRIVATE SIGNAL\n' +
-        'Pair: ' + selectedPair + ' (' + selectedTf + ')\n' +
-        'Direction: ' + s.dir + ' | Confidence: ' + s.conf + '\n' +
-        'Entry: ' + s.entry + '\n' +
-        'SL: ' + s.sl + '\n' +
-        'TP1: ' + s.tp1 + ' | TP2: ' + s.tp2 + '\n\n' +
-        'Note: Live candle confirmation aur risk management lazmi rakhein.';
-      document.getElementById('waText').textContent = text;
-      document.getElementById('shareModal').style.display = 'flex';
-    }
+    setInterval(() => {
+      if (!localStorage.getItem(STORAGE_KEY)) return;
+      syncAll();
+    }, 120000);
 
-    function closeShareModal(e) {
-      if (e.target.id === 'shareModal') {
-        document.getElementById('shareModal').style.display = 'none';
-      }
-    }
-
-    function copyWaText() {
-      const txt = document.getElementById('waText').textContent;
-      navigator.clipboard.writeText(txt).then(() => {
-        alert('Signal text copy ho gaya! WhatsApp par paste kar dein.');
-      });
-    }
-
-    // Auto-check session on load
-    (function init() {
-      const saved = localStorage.getItem('nk_session');
-      if (!saved) return;
-      if (saved === OWNER_EMAIL) {
-        enterApp(saved);
-      } else {
-        const u = getUsers().find(x => x.email === saved);
-        if (u && u.status === 'APPROVED') enterApp(saved);
-        else showPending(saved);
-      }
-    })();
+    authCheck();
   </script>
 </body>
 </html>
