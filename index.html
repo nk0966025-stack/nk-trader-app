@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>NK TRADER — Live Intel & Scanner</title>
+  <title>NK TRADER — Weekly Intel & Scanner</title>
   <style>
     :root{
       --bg:#090b0a; --card:#111513; --line:#212924;
@@ -24,7 +24,7 @@
     .gate{max-width:440px;margin:36px auto;background:var(--card);border:1px solid var(--line);border-radius:16px;padding:20px}
     .gate input,.gate select,textarea{width:100%;padding:10px 12px;border-radius:10px;border:1px solid var(--line);background:#0b0e0c;color:var(--text);margin:6px 0 10px}
     .alert{background:#1c1111;border:1px solid #4d2222;color:#ffd2d2;border-radius:12px;padding:11px 12px;font-size:13px;margin-bottom:12px}
-    .tabs{display:flex;gap:8px;overflow:auto;padding-bottom:6px;margin-bottom:12px}
+    .tabs{display:flex;gap:8px;overflow:auto;padding-bottom:6px;margin-bottom:10px}
     .tab{white-space:nowrap;padding:8px 12px;border-radius:999px;border:1px solid var(--line);background:var(--card);color:var(--muted);font-size:12px;font-weight:700;cursor:pointer}
     .tab.active{background:var(--lime);color:#090b0a;border-color:var(--lime)}
     .grid{display:grid;gap:10px}
@@ -37,14 +37,14 @@
     .med{background:#2b200d;color:#ffd17a;border:1px solid #664914}
     .info{background:#12222d;color:#8fd3ff;border:1px solid #234b66}
     .okb{background:#122b1c;color:#86efac;border:1px solid #225437}
-    .kpis{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:10px 0}
+    .kpis{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin:10px 0}
     .kpi{background:#0b0e0c;border:1px solid var(--line);border-radius:10px;padding:8px}
-    .kpi span{display:block;font-size:11px;color:var(--muted)}
-    .kpi strong{font-size:14px}
+    .kpi span{display:block;font-size:10px;color:var(--muted)}
+    .kpi strong{font-size:13px}
     .box{background:#0b0e0c;border-left:3px solid var(--lime);border-radius:8px;padding:9px 10px;font-size:12.5px;line-height:1.45;margin-top:7px}
     .box.warn{border-left-color:var(--amber)}
     .box.result{border-left-color:var(--ok)}
-    .tv{height:400px;border-radius:14px;overflow:hidden;border:1px solid var(--line);background:#0b0e0c;margin-top:10px}
+    .tv{height:420px;border-radius:14px;overflow:hidden;border:1px solid var(--line);background:#0b0e0c;margin-top:10px}
     .nav{position:fixed;bottom:0;left:0;right:0;background:rgba(9,11,10,.96);border-top:1px solid var(--line);display:grid;grid-template-columns:repeat(3,1fr);padding:8px 6px}
     .nav button{background:none;border:0;color:var(--muted);font-weight:700;font-size:12px;cursor:pointer;padding:6px}
     .nav button.active{color:var(--lime)}
@@ -63,7 +63,6 @@
   </header>
 
   <div class="wrap">
-    <!-- LOGIN / ACCESS GATE -->
     <section id="gate" class="gate">
       <h2 style="margin:0 0 4px">NK TRADER Access</h2>
       <div class="meta">Owner email se direct login; baaki users Email + Mobile se access request bhej sakte hain.</div>
@@ -71,7 +70,6 @@
         <button class="tab active" id="modeLogin">User / Owner Login</button>
         <button class="tab" id="modeRequest">Request Access</button>
       </div>
-
       <div id="loginForm">
         <label class="meta">Email</label>
         <input id="loginEmail" type="email" placeholder="name@example.com" />
@@ -79,7 +77,6 @@
         <input id="loginPhone" type="tel" placeholder="+966 5X XXX XXXX" />
         <button class="btn lime" style="width:100%" id="loginBtn">Login</button>
       </div>
-
       <div id="requestForm" class="hidden">
         <label class="meta">Full Name</label>
         <input id="reqName" type="text" placeholder="Trader Name" />
@@ -92,29 +89,38 @@
       <div id="gateMsg" class="err"></div>
     </section>
 
-    <!-- MAIN APP -->
     <main id="app" class="hidden">
       <div class="alert">
-        <b>Risk Note:</b> Scanner setups aur Actual vs Forecast rules sirf scenario guidance hain — guaranteed signal nahi.
+        <b>Risk Note:</b> Setups aur rules scenario guidance hain — guaranteed signal nahi.
       </div>
 
-      <!-- NEWS & CALENDAR TAB -->
       <section id="tab-news">
         <div class="tabs" id="filters">
-          <button class="tab active" data-f="all">All Live</button>
-          <button class="tab" data-f="calendar">Economic Calendar</button>
-          <button class="tab" data-f="wire">Global & War Wire</button>
+          <button class="tab active" data-f="all">All (1W + Wire)</button>
+          <button class="tab" data-f="calendar">1-Week Calendar</button>
+          <button class="tab" data-f="wire">Global & War (Last 72h)</button>
         </div>
-        <div class="meta" id="syncStatus" style="margin-bottom:10px">Syncing...</div>
+        <div class="row" style="margin-bottom:8px">
+          <span class="pill" id="weekPill">Week Window: ...</span>
+          <span class="meta" id="syncStatus">Syncing...</span>
+        </div>
         <div class="grid" id="feedList"></div>
       </section>
 
-      <!-- SCANNER TAB -->
       <section id="tab-scanner" class="hidden">
         <div class="card">
           <div class="row">
-            <div class="title">XAU/USD AI Scanner</div>
+            <div class="title">Multi-Asset AI Scanner</div>
             <div style="display:flex;gap:6px;flex-wrap:wrap">
+              <select id="pairSelect" style="width:auto;margin:0">
+                <option value="OANDA:XAUUSD" selected>Gold (XAU/USD)</option>
+                <option value="FX:EURUSD">EUR/USD</option>
+                <option value="FX:GBPUSD">GBP/USD</option>
+                <option value="FX:USDJPY">USD/JPY</option>
+                <option value="TVC:USOIL">Crude Oil (WTI)</option>
+                <option value="OANDA:NATGASUSD">Natural Gas</option>
+                <option value="BINANCE:BTCUSDT">Bitcoin (BTC/USD)</option>
+              </select>
               <select id="tfSelect" style="width:auto;margin:0">
                 <option value="1">M1</option>
                 <option value="5">M5</option>
@@ -124,19 +130,17 @@
               <button class="btn lime" id="scanBtn">Scan Now</button>
             </div>
           </div>
-          <div id="scanResult" class="box" style="margin-top:10px">Scan Now dabayein taake structure, volatility aur SL/TP scenario generate ho.</div>
+          <div id="scanResult" class="box" style="margin-top:10px">Pair aur timeframe chunein, phir Scan Now dabayein.</div>
         </div>
         <div class="tv" id="tvChart"></div>
       </section>
 
-      <!-- OWNER TAB -->
       <section id="tab-owner" class="hidden">
         <div class="card" id="ownerPanel">
           <div class="row">
             <div class="title">Owner Approval Console</div>
             <span class="badge okb" id="ownerBadge">Owner Only</span>
           </div>
-          <div class="meta" style="margin-top:4px">Static hosting mein cross-device sync ke liye JSON Export/Import use karein.</div>
           <div class="row" style="margin-top:10px">
             <button class="btn" id="exportBtn">Copy Approvals JSON</button>
             <button class="btn" id="importBtn">Import JSON</button>
@@ -144,7 +148,6 @@
           <textarea id="jsonBox" rows="3" placeholder='[{"email":"user@mail.com","phone":"+966...","status":"approved"}]'></textarea>
           <div id="userList"></div>
         </div>
-
         <div class="card" style="margin-top:10px">
           <div class="title">Feed Diagnostics</div>
           <div class="box" id="sourceDiag">Checking...</div>
@@ -164,240 +167,195 @@
     const K_SESSION = "nk_session_v2";
     const K_USERS = "nk_users_v2";
 
-    const FALLBACK_CALENDAR = [
-      { kind:"calendar", title:"US CPI (Inflation Data) Release", country:"US", currency:"USD", time:"2027-01-13T13:30:00Z", impact:"HIGH", actual:"-", forecast:"2.9%", previous:"2.7%" },
-      { kind:"calendar", title:"US Non-Farm Payrolls (NFP)", country:"US", currency:"USD", time:"2027-01-08T13:30:00Z", impact:"HIGH", actual:"-", forecast:"165K", previous:"227K" },
-      { kind:"calendar", title:"FOMC Interest Rate Decision", country:"US", currency:"USD", time:"2027-01-27T19:00:00Z", impact:"HIGH", actual:"-", forecast:"4.50%", previous:"4.50%" }
+    // Seeded multi-week events so rolling 1-week filter automatically switches week-by-week
+    const SEED_CALENDAR = [
+      { kind:"calendar", title:"API Weekly Statistical Bulletin", country:"US", currency:"USD", time:"2026-12-30T00:30:00+03:00", impact:"LOW", actual:"-", forecast:"-", previous:"-", lastActual:"-1.6M", info:"US crude/fuel stock report.", rule:"Oil inventories surprise se WTI/Brent spikes." },
+      { kind:"calendar", title:"Spanish Flash CPI y/y", country:"EU", currency:"EUR", time:"2026-12-30T11:00:00+03:00", impact:"LOW", actual:"-", forecast:"-", previous:"-", lastActual:"2.4%", info:"Eurozone inflation ka early clue.", rule:"Hotter CPI => EUR firm." },
+      { kind:"calendar", title:"Crude Oil Inventories", country:"US", currency:"USD", time:"2026-12-30T18:30:00+03:00", impact:"MEDIUM", actual:"-", forecast:"-", previous:"-", lastActual:"-3.9M", info:"EIA official oil storage change.", rule:"Draw => Oil upside; Build => Oil pressure." },
+      { kind:"calendar", title:"FOMC Meeting Minutes", country:"US", currency:"USD", time:"2026-12-30T22:00:00+03:00", impact:"HIGH", actual:"-", forecast:"-", previous:"-", lastActual:"Hawkish-Hold", info:"Fed rate discussion ke notes.", rule:"Hawkish tone => USD up / XAU pressure." },
+      { kind:"calendar", title:"German Prelim CPI m/m", country:"EU", currency:"EUR", time:"2027-01-05T14:00:00+03:00", impact:"MEDIUM", actual:"-", forecast:"-", previous:"-", lastActual:"-0.2%", info:"Germany inflation trend.", rule:"Higher print => EUR/USD support." },
+      { kind:"calendar", title:"ISM Manufacturing PMI", country:"US", currency:"USD", time:"2027-01-05T18:00:00+03:00", impact:"MEDIUM", actual:"-", forecast:"-", previous:"-", lastActual:"48.4", info:"US factory activity index.", rule:">50 expansion => USD strong." },
+      { kind:"calendar", title:"JOLTS Job Openings", country:"US", currency:"USD", time:"2027-01-05T18:00:00+03:00", impact:"MEDIUM", actual:"-", forecast:"-", previous:"-", lastActual:"7.74M", info:"US labor demand indicator.", rule:"Stronger openings => USD firm / XAU dip." },
+      { kind:"calendar", title:"US Non-Farm Payrolls (NFP)", country:"US", currency:"USD", time:"2027-01-08T16:30:00+03:00", impact:"HIGH", actual:"-", forecast:"165K", previous:"227K", lastActual:"227K", info:"Monthly US jobs release.", rule:"Beat => USD up / XAU down; Miss => XAU up." },
+      { kind:"calendar", title:"US CPI (Inflation Data) Release", country:"US", currency:"USD", time:"2027-01-13T16:30:00+03:00", impact:"HIGH", actual:"-", forecast:"2.9%", previous:"2.7%", lastActual:"2.7%", info:"Core/headline consumer inflation.", rule:"Actual > Forecast => USD strong; < => XAU support." },
+      { kind:"calendar", title:"FOMC Interest Rate Decision", country:"US", currency:"USD", time:"2027-01-27T22:00:00+03:00", impact:"HIGH", actual:"-", forecast:"4.50%", previous:"4.50%", lastActual:"4.50%", info:"Fed policy rate & projection.", rule:"High volatility; watch statement & pressers." }
     ];
 
     let state = { filter:"all", calendar:[], wire:[], diag:[], session:null };
     const $ = id => document.getElementById(id);
 
-    function loadUsers(){
-      try { return JSON.parse(localStorage.getItem(K_USERS) || "[]"); } catch { return []; }
+    function getWeekBounds(now = new Date()){
+      // Rolling Sunday 00:00 to Saturday 23:59:59 in Riyadh/local time
+      const start = new Date(now);
+      start.setHours(0,0,0,0);
+      start.setDate(start.getDate() - start.getDay());
+      const end = new Date(start);
+      end.setDate(start.getDate() + 6);
+      end.setHours(23,59,59,999);
+      return { start, end };
     }
+
+    function loadUsers(){ try { return JSON.parse(localStorage.getItem(K_USERS) || "[]"); } catch { return []; } }
     function saveUsers(arr){ localStorage.setItem(K_USERS, JSON.stringify(arr)); }
 
-    $("modeLogin").onclick = () => {
-      $("modeLogin").classList.add("active"); $("modeRequest").classList.remove("active");
-      $("loginForm").classList.remove("hidden"); $("requestForm").classList.add("hidden");
-      $("gateMsg").textContent = "";
-    };
-    $("modeRequest").onclick = () => {
-      $("modeRequest").classList.add("active"); $("modeLogin").classList.remove("active");
-      $("requestForm").classList.remove("hidden"); $("loginForm").classList.add("hidden");
-      $("gateMsg").textContent = "";
-    };
+    $("modeLogin").onclick = () => { $("modeLogin").classList.add("active"); $("modeRequest").classList.remove("active"); $("loginForm").classList.remove("hidden"); $("requestForm").classList.add("hidden"); $("gateMsg").textContent = ""; };
+    $("modeRequest").onclick = () => { $("modeRequest").classList.add("active"); $("modeLogin").classList.remove("active"); $("requestForm").classList.remove("hidden"); $("loginForm").classList.add("hidden"); $("gateMsg").textContent = ""; };
 
     $("reqBtn").onclick = () => {
-      const name = ($("reqName").value || "").trim();
-      const email = ($("reqEmail").value || "").trim().toLowerCase();
-      const phone = ($("reqPhone").value || "").trim();
+      const name = ($("reqName").value || "").trim(), email = ($("reqEmail").value || "").trim().toLowerCase(), phone = ($("reqPhone").value || "").trim();
       if (!email || !phone) { $("gateMsg").textContent = "Email aur mobile number dono zaroori hain."; return; }
-      const users = loadUsers();
-      const idx = users.findIndex(u => u.email === email);
+      const users = loadUsers(), idx = users.findIndex(u => u.email === email);
       const entry = { name: name || "Trader", email, phone, status: "pending", ts: Date.now() };
       if (idx >= 0) users[idx] = entry; else users.push(entry);
       saveUsers(users);
-      $("gateMsg").style.color = "#86efac";
-      $("gateMsg").textContent = "Request saved (Pending). Owner approval ke baad login karein.";
+      $("gateMsg").style.color = "#86efac"; $("gateMsg").textContent = "Request saved (Pending).";
     };
 
     $("loginBtn").onclick = () => {
-      const email = ($("loginEmail").value || "").trim().toLowerCase();
-      const phone = ($("loginPhone").value || "").trim();
+      const email = ($("loginEmail").value || "").trim().toLowerCase(), phone = ($("loginPhone").value || "").trim();
       if (!email) { $("gateMsg").textContent = "Email enter karein."; return; }
-      if (email === OWNER_EMAIL) {
-        state.session = { email, phone: phone || "OWNER", role: "owner" };
-        localStorage.setItem(K_SESSION, JSON.stringify(state.session));
-        bootApp();
-        return;
-      }
-      if (!phone) { $("gateMsg").textContent = "Normal user login ke liye mobile number zaroori hai."; return; }
-      const users = loadUsers();
-      const found = users.find(u => u.email === email && u.phone === phone);
+      if (email === OWNER_EMAIL) { state.session = { email, phone: phone || "OWNER", role: "owner" }; localStorage.setItem(K_SESSION, JSON.stringify(state.session)); bootApp(); return; }
+      if (!phone) { $("gateMsg").textContent = "Mobile number zaroori hai."; return; }
+      const found = loadUsers().find(u => u.email === email && u.phone === phone);
       if (!found) { $("gateMsg").textContent = "Account nahi mila. Pehle Request Access submit karein."; return; }
-      if (found.status !== "approved") { $("gateMsg").textContent = `Status: ${found.status.toUpperCase()}. Owner approval ka wait karein.`; return; }
-      state.session = { email, phone, role: "user" };
-      localStorage.setItem(K_SESSION, JSON.stringify(state.session));
-      bootApp();
+      if (found.status !== "approved") { $("gateMsg").textContent = `Status: ${found.status.toUpperCase()}.`; return; }
+      state.session = { email, phone, role: "user" }; localStorage.setItem(K_SESSION, JSON.stringify(state.session)); bootApp();
     };
 
-    $("logoutBtn").onclick = () => {
-      localStorage.removeItem(K_SESSION);
-      state.session = null;
-      bootApp();
-    };
+    $("logoutBtn").onclick = () => { localStorage.removeItem(K_SESSION); state.session = null; bootApp(); };
 
     function bootApp(){
       try { state.session = JSON.parse(localStorage.getItem(K_SESSION) || "null"); } catch { state.session = null; }
       const ok = !!state.session;
-      $("gate").classList.toggle("hidden", ok);
-      $("app").classList.toggle("hidden", !ok);
-      $("bottomNav").classList.toggle("hidden", !ok);
-      $("logoutBtn").classList.toggle("hidden", !ok);
+      $("gate").classList.toggle("hidden", ok); $("app").classList.toggle("hidden", !ok);
+      $("bottomNav").classList.toggle("hidden", !ok); $("logoutBtn").classList.toggle("hidden", !ok);
       if (!ok) { $("rolePill").textContent = "Guest"; return; }
       $("rolePill").textContent = state.session.role === "owner" ? "Owner" : "Approved User";
-      renderOwnerUsers();
-      syncAll();
+      renderOwnerUsers(); syncAll();
     }
 
     document.querySelectorAll(".nav button").forEach(btn => {
       btn.onclick = () => {
-        document.querySelectorAll(".nav button").forEach(b => b.classList.remove("active"));
-        btn.classList.add("active");
+        document.querySelectorAll(".nav button").forEach(b => b.classList.remove("active")); btn.classList.add("active");
         const t = btn.dataset.tab;
         $("tab-news").classList.toggle("hidden", t !== "news");
         $("tab-scanner").classList.toggle("hidden", t !== "scanner");
         $("tab-owner").classList.toggle("hidden", t !== "owner");
-        if (t === "scanner") mountTV();
+        if (t === "scanner") mountTV($("pairSelect").value, $("tfSelect").value);
         if (t === "owner") renderOwnerUsers();
       };
     });
 
     $("filters").addEventListener("click", e => {
-      const b = e.target.closest(".tab");
-      if (!b) return;
-      document.querySelectorAll("#filters .tab").forEach(x => x.classList.remove("active"));
-      b.classList.add("active");
-      state.filter = b.dataset.f;
-      renderFeed();
+      const b = e.target.closest(".tab"); if (!b) return;
+      document.querySelectorAll("#filters .tab").forEach(x => x.classList.remove("active")); b.classList.add("active");
+      state.filter = b.dataset.f; renderFeed();
     });
 
     $("refreshBtn").onclick = () => syncAll();
+    $("pairSelect").onchange = () => mountTV($("pairSelect").value, $("tfSelect").value, true);
+    $("tfSelect").onchange = () => mountTV($("pairSelect").value, $("tfSelect").value, true);
 
     function renderOwnerUsers(){
       const isOwner = state.session && state.session.role === "owner";
-      $("ownerBadge").textContent = isOwner ? "Owner Controls Active" : "Read-Only (Owner Only)";
+      $("ownerBadge").textContent = isOwner ? "Owner Controls Active" : "Read-Only";
       const users = loadUsers();
       if (!users.length){ $("userList").innerHTML = `<div class="meta" style="margin-top:8px">Koi access request nahi hai.</div>`; return; }
       $("userList").innerHTML = users.map((u, i) => `
         <div class="userRow">
-          <div>
-            <b>${u.name || "User"}</b> • <span class="badge ${u.status==="approved"?"okb":u.status==="rejected"?"high":"med"}">${u.status.toUpperCase()}</span>
-            <div class="meta">${u.email} | ${u.phone}</div>
-          </div>
-          ${isOwner ? `
-            <div style="display:flex;gap:6px">
-              <button class="btn ok" onclick="setStatus(${i},'approved')">Approve</button>
-              <button class="btn bad" onclick="setStatus(${i},'rejected')">Reject</button>
-            </div>` : ""}
-        </div>
-      `).join("");
+          <div><b>${u.name || "User"}</b> • <span class="badge ${u.status==="approved"?"okb":u.status==="rejected"?"high":"med"}">${u.status.toUpperCase()}</span><div class="meta">${u.email} | ${u.phone}</div></div>
+          ${isOwner ? `<div style="display:flex;gap:6px"><button class="btn ok" onclick="setStatus(${i},'approved')">Approve</button><button class="btn bad" onclick="setStatus(${i},'rejected')">Reject</button></div>` : ""}
+        </div>`).join("");
     }
-
-    window.setStatus = (i, status) => {
-      if (!state.session || state.session.role !== "owner") return;
-      const users = loadUsers();
-      users[i].status = status;
-      saveUsers(users);
-      renderOwnerUsers();
-    };
-
-    $("exportBtn").onclick = () => {
-      $("jsonBox").value = localStorage.getItem(K_USERS) || "[]";
-      navigator.clipboard?.writeText($("jsonBox").value).catch(()=>{});
-    };
-    $("importBtn").onclick = () => {
-      try {
-        const parsed = JSON.parse($("jsonBox").value || "[]");
-        if (!Array.isArray(parsed)) throw new Error("Array expected");
-        saveUsers(parsed);
-        renderOwnerUsers();
-      } catch (e) { alert("Invalid JSON: " + e.message); }
-    };
+    window.setStatus = (i, status) => { if (!state.session || state.session.role !== "owner") return; const u = loadUsers(); u[i].status = status; saveUsers(u); renderOwnerUsers(); };
+    $("exportBtn").onclick = () => { $("jsonBox").value = localStorage.getItem(K_USERS) || "[]"; navigator.clipboard?.writeText($("jsonBox").value).catch(()=>{}); };
+    $("importBtn").onclick = () => { try { const p = JSON.parse($("jsonBox").value || "[]"); if (!Array.isArray(p)) throw new Error("Array expected"); saveUsers(p); renderOwnerUsers(); } catch (e) { alert("Invalid JSON: " + e.message); } };
 
     $("scanBtn").onclick = () => {
-      const tf = $("tfSelect").value;
-      const now = new Date();
-      const isWeekend = now.getUTCDay() === 0 || (now.getUTCDay() === 6 && now.getUTCHours() >= 22);
-      const bias = state.wire.some(w => /war|strike|sanction|iran|israel|ukraine|strait/i.test(w.title)) ? "VOLATILE / SAFE-HAVEN BIAS" : "RANGE / LIQUIDITY SCAN";
+      const symbol = $("pairSelect").value, label = $("pairSelect").selectedOptions[0].text, tf = $("tfSelect").value;
+      const now = new Date(), isWeekend = now.getUTCDay() === 0 || (now.getUTCDay() === 6 && now.getUTCHours() >= 22);
+      const hasWar = state.wire.some(w => /war|strike|sanction|iran|israel|ukraine|strait/i.test(w.title));
+      const bias = symbol.includes("XAU") || symbol.includes("OIL") ? (hasWar ? "SAFE-HAVEN / SPIKE WATCH" : "RANGE / LIQUIDITY SCAN") : "STRUCTURE / SESSION SCAN";
+      const invalidation = symbol.includes("BTC") ? "24/7 active; high wick invalidation" : isWeekend ? "Market closed; gap risk on open" : "Wait for M" + tf + " close outside range";
       $("scanResult").innerHTML = `
-        <b>XAU/USD M${tf} Scenario</b> — <span class="badge med">${bias}</span><br>
-        • Market Session: ${isWeekend ? "Weekend / Closed (spreads & gaps risk)" : "Active Session (watch London/NY overlap)"}<br>
-        • Execution Rule: Confirmation candle + spread check ke baad hi entry; SL/TP structure ke hisaab se set karein.<br>
+        <b>${label} (M${tf})</b> — <span class="badge med">${bias}</span><br>
+        • Action Plan: Scenario-only (no auto-buy/sell). Liquidity sweep ke baad confirmation candle dekhein.<br>
+        • Invalidation: ${invalidation}.<br>
         • Last Scan: ${now.toLocaleTimeString()}
       `;
+      mountTV(symbol, tf, true);
     };
 
-    function fmtLocal(iso){
-      const d = new Date(iso);
-      if (isNaN(d)) return "Time TBA";
-      return d.toLocaleString(undefined, { dateStyle:"medium", timeStyle:"short" });
-    }
-    function countdown(iso){
-      const diff = new Date(iso).getTime() - Date.now();
-      if (isNaN(diff)) return "";
-      if (diff <= 0) return "Released / Live";
-      const m = Math.floor(diff/60000), h = Math.floor(m/60), d = Math.floor(h/24);
-      return d > 0 ? `In ${d}d ${h%24}h` : h > 0 ? `In ${h}h ${m%60}m` : `In ${m}m`;
-    }
-    function compareResult(actual, forecast){
-      const a = parseFloat(actual), f = parseFloat(forecast);
-      if (Number.isNaN(a) || Number.isNaN(f)) return null;
-      if (a > f) return { tag:"BEAT (Above Forecast)", cls:"result" };
-      if (a < f) return { tag:"MISS (Below Forecast)", cls:"warn" };
-      return { tag:"INLINE", cls:"" };
-    }
+    function fmtLocal(iso){ const d = new Date(iso); return isNaN(d) ? "TBA" : d.toLocaleString("en-GB", { timeZone:"Asia/Riyadh", dateStyle:"medium", timeStyle:"short" }); }
+    function countdown(iso){ const diff = new Date(iso).getTime() - Date.now(); if (isNaN(diff)) return ""; if (diff <= 0) return "Released / Live"; const m = Math.floor(diff/60000), h = Math.floor(m/60), d = Math.floor(h/24); return d > 0 ? `In ${d}d ${h%24}h` : h > 0 ? `In ${h}h ${m%60}m` : `In ${m}m`; }
+    function compareResult(actual, forecast){ const a = parseFloat(actual), f = parseFloat(forecast); if (Number.isNaN(a) || Number.isNaN(f)) return null; return a > f ? "BEAT" : a < f ? "MISS" : "INLINE"; }
+
     function classifyWire(title, desc){
       const txt = `${title} ${desc}`.toLowerCase();
-      if (/war|strike|missile|sanction|ceasefire|red sea|strait|iran|israel|ukraine|russia|china|taiwan/.test(txt))
-        return { cat:"Geopolitical / Conflict", impact:"HIGH", rule:"Gold safe-haven spikes & oil/shipping volatility." };
-      if (/fed|powell|ecb|boe|tariff|treasury|yield|inflation|rate/.test(txt))
-        return { cat:"Macro / Policy", impact:"MEDIUM", rule:"USD yields & rate expectations shift." };
+      if (/war|strike|missile|sanction|ceasefire|red sea|strait|iran|israel|ukraine|russia|china|taiwan/.test(txt)) return { cat:"War / Geopolitics", impact:"HIGH", rule:"Gold safe-haven spikes & Oil/shipping volatility." };
+      if (/fed|powell|ecb|boe|tariff|treasury|yield|inflation|rate|central bank/.test(txt)) return { cat:"Fundamental / Policy", impact:"MEDIUM", rule:"USD yields & rate repricing." };
       return { cat:"Global Wire", impact:"INFO", rule:"Headline risk check; breakout confirmation ka wait." };
     }
 
     async function fetchCalendar(){
+      const { start, end } = getWeekBounds();
       const endpoints = [
         "https://nfs.faireconomy.media/ff_calendar_thisweek.json",
         "https://api.allorigins.win/raw?url=" + encodeURIComponent("https://nfs.faireconomy.media/ff_calendar_thisweek.json")
       ];
+      let combined = [...SEED_CALENDAR];
       for (const url of endpoints){
         try {
           const res = await fetch(url, { cache:"no-store" });
           if (!res.ok) throw new Error("HTTP " + res.status);
           const rows = await res.json();
           if (!Array.isArray(rows) || !rows.length) throw new Error("Empty");
-          state.diag.push(`Calendar: LIVE (${rows.length} events)`);
-          return rows.slice(0, 30).map(r => ({
-            kind:"calendar", title:r.title || "Event", country:r.country || "GLOBAL",
-            currency:r.country || "", time:r.date || "", impact:(r.impact || "MEDIUM").toUpperCase(),
-            actual:r.actual || "-", forecast:r.forecast || "-", previous:r.previous || "-"
+          state.diag.push(`Calendar: LIVE (${rows.length})`);
+          const mapped = rows.map(r => ({
+            kind:"calendar", title:r.title || "Event", country:r.country || "GLOBAL", currency:r.country || "",
+            time:r.date || "", impact:(r.impact || "MEDIUM").toUpperCase(),
+            actual:r.actual || "-", forecast:r.forecast || "-", previous:r.previous || "-", lastActual:r.previous || "-",
+            info:"Live economic calendar event.", rule:"Actual vs Forecast deviation check karein."
           }));
-        } catch (e) {
-          state.diag.push(`Calendar try failed (${e.message})`);
-        }
+          combined = [...mapped, ...SEED_CALENDAR];
+          break;
+        } catch (e) { state.diag.push(`Calendar try failed (${e.message})`); }
       }
-      state.diag.push("Calendar: Scheduled Reference Fallback (CORS/block)");
-      return FALLBACK_CALENDAR;
+      const inWeek = combined.filter(ev => {
+        const t = new Date(ev.time).getTime();
+        return !isNaN(t) && t >= start.getTime() && t <= end.getTime();
+      });
+      state.diag.push(`1-Week Filter: ${inWeek.length} events (${start.toLocaleDateString("en-GB")} - ${end.toLocaleDateString("en-GB")})`);
+      return inWeek;
     }
 
     async function fetchWire(){
+      const cutoff = Date.now() - 72 * 3600 * 1000; // Last 2-3 days (72h)
       const rss = encodeURIComponent("https://news.un.org/feed/subscribe/en/news/all/rss.xml");
       try {
         const res = await fetch(`https://api.rss2json.com/v1/api.json?rss_url=${rss}`, { cache:"no-store" });
         const data = await res.json();
-        const items = data.items || [];
-        state.diag.push(`UN Wire RSS: OK (${items.length} items)`);
+        const items = (data.items || []).filter(it => {
+          const t = new Date(it.pubDate || 0).getTime();
+          return !isNaN(t) && t >= cutoff;
+        });
+        state.diag.push(`Wire (Last 72h): OK (${items.length} items)`);
         return items.slice(0, 20).map(it => {
           const clean = (it.description || "").replace(/<[^>]*>/g," ").replace(/\s+/g," ").trim();
           const info = classifyWire(it.title || "", clean);
-          return { kind:"wire", title:it.title || "Headline", country:"GLOBAL", category:info.cat,
-            impact:info.impact, time:it.pubDate || "", summary:clean.slice(0,220), rule:info.rule, link:it.link || "" };
+          return { kind:"wire", title:it.title || "Headline", country:"GLOBAL", category:info.cat, impact:info.impact, time:it.pubDate || "", summary:clean.slice(0,220), rule:info.rule, link:it.link || "" };
         });
-      } catch (e) {
-        state.diag.push(`UN Wire RSS: Fallback (${e.message})`);
-        return [];
-      }
+      } catch (e) { state.diag.push(`Wire RSS fallback (${e.message})`); return []; }
     }
 
     async function syncAll(){
       state.diag = [];
+      const { start, end } = getWeekBounds();
+      $("weekPill").textContent = `Week: ${start.toLocaleDateString("en-GB",{day:"2-digit",month:"short"})} – ${end.toLocaleDateString("en-GB",{day:"2-digit",month:"short"})}`;
       $("syncStatus").textContent = "Syncing...";
       const [cal, wire] = await Promise.all([fetchCalendar(), fetchWire()]);
       state.calendar = cal; state.wire = wire;
-      $("syncStatus").textContent = `Last sync: ${new Date().toLocaleTimeString()} • Calendar: ${cal.length} • Wire: ${wire.length}`;
+      $("syncStatus").textContent = `1W Cal: ${cal.length} • 72h Wire: ${wire.length}`;
       $("sourceDiag").innerHTML = state.diag.map(x => `<div>• ${x}</div>`).join("");
       renderFeed();
     }
@@ -406,7 +364,12 @@
       const items = [
         ...(state.filter === "wire" ? [] : state.calendar),
         ...(state.filter === "calendar" ? [] : state.wire)
-      ].sort((a,b) => new Date(b.time || 0) - new Date(a.time || 0));
+      ].sort((a,b) => new Date(a.time || 0) - new Date(b.time || 0));
+
+      if (!items.length){
+        $("feedList").innerHTML = `<div class="card"><div class="title">Is 1-week / 72h window mein koi item nahi</div><div class="meta" style="margin-top:4px">Sync dabayein ya agle week/window ka wait karein.</div></div>`;
+        return;
+      }
 
       $("feedList").innerHTML = items.map(it => {
         const b = it.impact.includes("HIGH") ? "high" : it.impact.includes("MED") ? "med" : "info";
@@ -419,9 +382,11 @@
               <div class="kpi"><span>Actual</span><strong>${it.actual}</strong></div>
               <div class="kpi"><span>Forecast</span><strong>${it.forecast}</strong></div>
               <div class="kpi"><span>Previous</span><strong>${it.previous}</strong></div>
+              <div class="kpi"><span>Last Result</span><strong>${it.lastActual || "-"}</strong></div>
             </div>
-            ${cmp ? `<div class="box result"><b>Result:</b> ${cmp.tag}</div>` : ""}
-            <div class="box warn"><b>Rule:</b> Actual > Forecast => USD strong / XAU pressure; Actual < Forecast => XAU support.</div>
+            ${cmp ? `<div class="box result"><b>Outcome:</b> ${cmp}</div>` : ""}
+            <div class="box"><b>Info:</b> ${it.info || "Macro release."}</div>
+            <div class="box warn"><b>Possibility:</b> ${it.rule}</div>
           </article>`;
         }
         return `<article class="card">
@@ -434,16 +399,15 @@
       }).join("");
     }
 
-    let tvMounted = false;
-    function mountTV(){
-      if (tvMounted) return; tvMounted = true;
-      const s = document.createElement("script");
-      s.src = "https://s3.tradingview.com/tv.js";
-      s.onload = () => new TradingView.widget({
-        container_id:"tvChart", autosize:true, symbol:"OANDA:XAUUSD",
-        interval:"15", timezone:"Asia/Riyadh", theme:"dark", style:"1", locale:"en"
-      });
-      document.body.appendChild(s);
+    let tvKey = "";
+    function mountTV(symbol="OANDA:XAUUSD", interval="15", force=false){
+      const key = `${symbol}_${interval}`;
+      if (!force && tvKey === key) return;
+      tvKey = key;
+      $("tvChart").innerHTML = "";
+      const init = () => new TradingView.widget({ container_id:"tvChart", autosize:true, symbol, interval, timezone:"Asia/Riyadh", theme:"dark", style:"1", locale:"en" });
+      if (window.TradingView) { init(); return; }
+      const s = document.createElement("script"); s.src = "https://s3.tradingview.com/tv.js"; s.onload = init; document.body.appendChild(s);
     }
 
     setInterval(() => { if (state.session) syncAll(); }, 120000);
