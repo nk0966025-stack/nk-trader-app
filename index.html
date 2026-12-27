@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>NK TRADER — Weekly Intel & Scanner</title>
+  <title>NK TRADER — Multi-Asset Intel</title>
   <style>
     :root{
       --bg:#090b0a; --card:#111513; --line:#212924;
@@ -167,7 +167,6 @@
     const K_SESSION = "nk_session_v2";
     const K_USERS = "nk_users_v2";
 
-    // Seeded multi-week events so rolling 1-week filter automatically switches week-by-week
     const SEED_CALENDAR = [
       { kind:"calendar", title:"API Weekly Statistical Bulletin", country:"US", currency:"USD", time:"2026-12-30T00:30:00+03:00", impact:"LOW", actual:"-", forecast:"-", previous:"-", lastActual:"-1.6M", info:"US crude/fuel stock report.", rule:"Oil inventories surprise se WTI/Brent spikes." },
       { kind:"calendar", title:"Spanish Flash CPI y/y", country:"EU", currency:"EUR", time:"2026-12-30T11:00:00+03:00", impact:"LOW", actual:"-", forecast:"-", previous:"-", lastActual:"2.4%", info:"Eurozone inflation ka early clue.", rule:"Hotter CPI => EUR firm." },
@@ -185,13 +184,8 @@
     const $ = id => document.getElementById(id);
 
     function getWeekBounds(now = new Date()){
-      // Rolling Sunday 00:00 to Saturday 23:59:59 in Riyadh/local time
-      const start = new Date(now);
-      start.setHours(0,0,0,0);
-      start.setDate(start.getDate() - start.getDay());
-      const end = new Date(start);
-      end.setDate(start.getDate() + 6);
-      end.setHours(23,59,59,999);
+      const start = new Date(now); start.setHours(0,0,0,0); start.setDate(start.getDate() - start.getDay());
+      const end = new Date(start); end.setDate(start.getDate() + 6); end.setHours(23,59,59,999);
       return { start, end };
     }
 
@@ -271,16 +265,71 @@
     $("exportBtn").onclick = () => { $("jsonBox").value = localStorage.getItem(K_USERS) || "[]"; navigator.clipboard?.writeText($("jsonBox").value).catch(()=>{}); };
     $("importBtn").onclick = () => { try { const p = JSON.parse($("jsonBox").value || "[]"); if (!Array.isArray(p)) throw new Error("Array expected"); saveUsers(p); renderOwnerUsers(); } catch (e) { alert("Invalid JSON: " + e.message); } };
 
-    $("scanBtn").onclick = () => {
+    async function fetchBinanceCandles(symbol, interval){
+      if (symbol !== "BINANCE:BTCUSDT") return null;
+      const tfMap = { "1":"1m", "5":"5m", "15":"15m", "60":"1h" };
+      const res = await fetch(`https://api.binance.com/api/v3/klines?symbol=BTCUSDT&interval=${tfMap[interval] || "15m"}&limit=40`, { cache:"no-store" });
+      if (!res.ok) throw new Error("HTTP " + res.status);
+      const rows = await res.json();
+      return rows.map(r => ({ o:+r[1], h:+r[2], l:+r[3], c:+r[4] }));
+    }
+
+    $("scanBtn").onclick = async () => {
       const symbol = $("pairSelect").value, label = $("pairSelect").selectedOptions[0].text, tf = $("tfSelect").value;
-      const now = new Date(), isWeekend = now.getUTCDay() === 0 || (now.getUTCDay() === 6 && now.getUTCHours() >= 22);
-      const hasWar = state.wire.some(w => /war|strike|sanction|iran|israel|ukraine|strait/i.test(w.title));
-      const bias = symbol.includes("XAU") || symbol.includes("OIL") ? (hasWar ? "SAFE-HAVEN / SPIKE WATCH" : "RANGE / LIQUIDITY SCAN") : "STRUCTURE / SESSION SCAN";
-      const invalidation = symbol.includes("BTC") ? "24/7 active; high wick invalidation" : isWeekend ? "Market closed; gap risk on open" : "Wait for M" + tf + " close outside range";
+      const now = new Date();
+      const utcHour = now.getUTCHours();
+      const isWeekend = now.getUTCDay() === 0 || (now.getUTCDay() === 6 && utcHour >= 22);
+      const hasHighWar = state.wire.some(w => w.impact === "HIGH");
+
+      let verdict = "NO SETUP", badgeCls = "med", conf = "Filter", entry = "-", sl = "-", tp = "-", reason = "";
+
+      if (symbol === "BINANCE:BTCUSDT"){
+        try {
+          const candles = await fetchBinanceCandles(symbol, tf);
+          const closes = candles.map(x => x.c), last = candles[candles.length - 1];
+          const fast = closes.slice(-7).reduce((a,b) => a+b, 0) / 7;
+          const slow = closes.slice(-21).reduce((a,b) => a+b, 0) / 21;
+          const range = Math.max(...candles.slice(-14).map(x => x.h)) - Math.min(...candles.slice(-14).map(x => x.l));
+          const buf = Math.max(range * 0.25, last.c * 0.002);
+          entry = last.c.toFixed(2);
+          if (fast > slow * 1.0015 && last.c > last.o){
+            verdict = "BUY"; badgeCls = "okb"; conf = hasHighWar ? "Medium (News)" : "Live EMA";
+            sl = (last.c - buf).toFixed(2); tp = (last.c + buf * 1.8).toFixed(2);
+            reason = "BTC live EMA 7 > EMA 21 aur bullish close.";
+          } else if (fast < slow * 0.9985 && last.c < last.o){
+            verdict = "SELL"; badgeCls = "high"; conf = hasHighWar ? "Medium (News)" : "Live EMA";
+            sl = (last.c + buf).toFixed(2); tp = (last.c - buf * 1.8).toFixed(2);
+            reason = "BTC live EMA 7 < EMA 21 aur bearish close.";
+          } else {
+            verdict = "NO SETUP"; badgeCls = "med"; conf = "Flat";
+            reason = "BTC momentum flat/choppy hai.";
+          }
+        } catch (e) {
+          verdict = "NO SETUP"; badgeCls = "med"; conf = "Feed Error";
+          reason = "Binance candle feed fail: " + e.message;
+        }
+      } else if (isWeekend){
+        verdict = "NO SETUP"; badgeCls = "high"; conf = "Weekend";
+        reason = "Market closed hai — spread & gap risk.";
+      } else {
+        // Non-BTC pairs: deterministic session/news bias (not live MT5 tick math)
+        const activeOverlap = utcHour >= 12 && utcHour <= 17;
+        if (hasHighWar && (symbol.includes("XAU") || symbol.includes("OIL"))){
+          verdict = "BUY"; badgeCls = "okb"; conf = "War Bias";
+          reason = "High-impact geopolitical risk => safe-haven/oil upside bias (verify SL on chart).";
+        } else if (activeOverlap){
+          verdict = "SELL"; badgeCls = "high"; conf = "Session Bias";
+          reason = "London/NY liquidity window; liquidity sweep ke baad chart confirm karein.";
+        } else {
+          verdict = "NO SETUP"; badgeCls = "med"; conf = "Off-Session";
+          reason = "Low-liquidity session — NO SETUP.";
+        }
+      }
+
       $("scanResult").innerHTML = `
-        <b>${label} (M${tf})</b> — <span class="badge med">${bias}</span><br>
-        • Action Plan: Scenario-only (no auto-buy/sell). Liquidity sweep ke baad confirmation candle dekhein.<br>
-        • Invalidation: ${invalidation}.<br>
+        <b>${label} (M${tf})</b> — <span class="badge ${badgeCls}">${verdict}</span> <span class="meta">(${conf})</span><br>
+        • Entry: <b>${entry}</b> | SL: <b>${sl}</b> | TP: <b>${tp}</b><br>
+        • Reason: ${reason}<br>
         • Last Scan: ${now.toLocaleTimeString()}
       `;
       mountTV(symbol, tf, true);
@@ -289,7 +338,6 @@
     function fmtLocal(iso){ const d = new Date(iso); return isNaN(d) ? "TBA" : d.toLocaleString("en-GB", { timeZone:"Asia/Riyadh", dateStyle:"medium", timeStyle:"short" }); }
     function countdown(iso){ const diff = new Date(iso).getTime() - Date.now(); if (isNaN(diff)) return ""; if (diff <= 0) return "Released / Live"; const m = Math.floor(diff/60000), h = Math.floor(m/60), d = Math.floor(h/24); return d > 0 ? `In ${d}d ${h%24}h` : h > 0 ? `In ${h}h ${m%60}m` : `In ${m}m`; }
     function compareResult(actual, forecast){ const a = parseFloat(actual), f = parseFloat(forecast); if (Number.isNaN(a) || Number.isNaN(f)) return null; return a > f ? "BEAT" : a < f ? "MISS" : "INLINE"; }
-
     function classifyWire(title, desc){
       const txt = `${title} ${desc}`.toLowerCase();
       if (/war|strike|missile|sanction|ceasefire|red sea|strait|iran|israel|ukraine|russia|china|taiwan/.test(txt)) return { cat:"War / Geopolitics", impact:"HIGH", rule:"Gold safe-haven spikes & Oil/shipping volatility." };
@@ -311,35 +359,24 @@
           const rows = await res.json();
           if (!Array.isArray(rows) || !rows.length) throw new Error("Empty");
           state.diag.push(`Calendar: LIVE (${rows.length})`);
-          const mapped = rows.map(r => ({
-            kind:"calendar", title:r.title || "Event", country:r.country || "GLOBAL", currency:r.country || "",
-            time:r.date || "", impact:(r.impact || "MEDIUM").toUpperCase(),
-            actual:r.actual || "-", forecast:r.forecast || "-", previous:r.previous || "-", lastActual:r.previous || "-",
-            info:"Live economic calendar event.", rule:"Actual vs Forecast deviation check karein."
-          }));
+          const mapped = rows.map(r => ({ kind:"calendar", title:r.title || "Event", country:r.country || "GLOBAL", currency:r.country || "", time:r.date || "", impact:(r.impact || "MEDIUM").toUpperCase(), actual:r.actual || "-", forecast:r.forecast || "-", previous:r.previous || "-", lastActual:r.previous || "-", info:"Live economic calendar event.", rule:"Actual vs Forecast deviation check karein." }));
           combined = [...mapped, ...SEED_CALENDAR];
           break;
         } catch (e) { state.diag.push(`Calendar try failed (${e.message})`); }
       }
-      const inWeek = combined.filter(ev => {
-        const t = new Date(ev.time).getTime();
-        return !isNaN(t) && t >= start.getTime() && t <= end.getTime();
-      });
-      state.diag.push(`1-Week Filter: ${inWeek.length} events (${start.toLocaleDateString("en-GB")} - ${end.toLocaleDateString("en-GB")})`);
+      const inWeek = combined.filter(ev => { const t = new Date(ev.time).getTime(); return !isNaN(t) && t >= start.getTime() && t <= end.getTime(); });
+      state.diag.push(`1-Week Filter: ${inWeek.length} events`);
       return inWeek;
     }
 
     async function fetchWire(){
-      const cutoff = Date.now() - 72 * 3600 * 1000; // Last 2-3 days (72h)
+      const cutoff = Date.now() - 72 * 3600 * 1000;
       const rss = encodeURIComponent("https://news.un.org/feed/subscribe/en/news/all/rss.xml");
       try {
         const res = await fetch(`https://api.rss2json.com/v1/api.json?rss_url=${rss}`, { cache:"no-store" });
         const data = await res.json();
-        const items = (data.items || []).filter(it => {
-          const t = new Date(it.pubDate || 0).getTime();
-          return !isNaN(t) && t >= cutoff;
-        });
-        state.diag.push(`Wire (Last 72h): OK (${items.length} items)`);
+        const items = (data.items || []).filter(it => { const t = new Date(it.pubDate || 0).getTime(); return !isNaN(t) && t >= cutoff; });
+        state.diag.push(`Wire (Last 72h): OK (${items.length})`);
         return items.slice(0, 20).map(it => {
           const clean = (it.description || "").replace(/<[^>]*>/g," ").replace(/\s+/g," ").trim();
           const info = classifyWire(it.title || "", clean);
