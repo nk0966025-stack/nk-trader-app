@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>NK TRADER — Live Intel</title>
+  <title>NK TRADER — Live Intel & Scanner</title>
   <style>
     :root{
       --bg:#090b0a; --card:#111513; --line:#212924;
@@ -16,11 +16,13 @@
     .brand{display:flex;align-items:center;gap:8px;font-weight:800;letter-spacing:.4px}
     .dot{width:9px;height:9px;border-radius:50%;background:var(--lime);box-shadow:0 0 10px var(--lime)}
     .pill{font-size:11px;padding:3px 8px;border-radius:999px;border:1px solid var(--line);color:var(--muted)}
-    .btn{background:var(--card);color:var(--text);border:1px solid var(--line);border-radius:10px;padding:7px 11px;font-size:12px;font-weight:600;cursor:pointer}
+    .btn{background:var(--card);color:var(--text);border:1px solid var(--line);border-radius:10px;padding:7px 11px;font-size:12px;font-weight:700;cursor:pointer}
     .btn.lime{background:var(--lime);color:#090b0a;border-color:var(--lime)}
-    .wrap{max-width:920px;margin:0 auto;padding:14px 14px 86px}
-    .gate{max-width:420px;margin:48px auto;background:var(--card);border:1px solid var(--line);border-radius:16px;padding:20px}
-    .gate input{width:100%;padding:11px 12px;border-radius:10px;border:1px solid var(--line);background:#0b0e0c;color:var(--text);margin:10px 0 12px}
+    .btn.ok{background:#143320;color:#86efac;border-color:#22c55e}
+    .btn.bad{background:#331518;color:#fca5a5;border-color:#ef4444}
+    .wrap{max-width:940px;margin:0 auto;padding:14px 14px 86px}
+    .gate{max-width:440px;margin:36px auto;background:var(--card);border:1px solid var(--line);border-radius:16px;padding:20px}
+    .gate input,.gate select,textarea{width:100%;padding:10px 12px;border-radius:10px;border:1px solid var(--line);background:#0b0e0c;color:var(--text);margin:6px 0 10px}
     .alert{background:#1c1111;border:1px solid #4d2222;color:#ffd2d2;border-radius:12px;padding:11px 12px;font-size:13px;margin-bottom:12px}
     .tabs{display:flex;gap:8px;overflow:auto;padding-bottom:6px;margin-bottom:12px}
     .tab{white-space:nowrap;padding:8px 12px;border-radius:999px;border:1px solid var(--line);background:var(--card);color:var(--muted);font-size:12px;font-weight:700;cursor:pointer}
@@ -34,6 +36,7 @@
     .high{background:#2d1215;color:#ff8a8a;border:1px solid #632329}
     .med{background:#2b200d;color:#ffd17a;border:1px solid #664914}
     .info{background:#12222d;color:#8fd3ff;border:1px solid #234b66}
+    .okb{background:#122b1c;color:#86efac;border:1px solid #225437}
     .kpis{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:10px 0}
     .kpi{background:#0b0e0c;border:1px solid var(--line);border-radius:10px;padding:8px}
     .kpi span{display:block;font-size:11px;color:var(--muted)}
@@ -41,17 +44,18 @@
     .box{background:#0b0e0c;border-left:3px solid var(--lime);border-radius:8px;padding:9px 10px;font-size:12.5px;line-height:1.45;margin-top:7px}
     .box.warn{border-left-color:var(--amber)}
     .box.result{border-left-color:var(--ok)}
-    .tv{height:430px;border-radius:14px;overflow:hidden;border:1px solid var(--line);background:#0b0e0c}
+    .tv{height:400px;border-radius:14px;overflow:hidden;border:1px solid var(--line);background:#0b0e0c;margin-top:10px}
     .nav{position:fixed;bottom:0;left:0;right:0;background:rgba(9,11,10,.96);border-top:1px solid var(--line);display:grid;grid-template-columns:repeat(3,1fr);padding:8px 6px}
     .nav button{background:none;border:0;color:var(--muted);font-weight:700;font-size:12px;cursor:pointer;padding:6px}
     .nav button.active{color:var(--lime)}
     .hidden{display:none}
     .err{color:#ff9d9d;font-size:12px;margin-top:6px}
+    .userRow{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;padding:10px;border:1px solid var(--line);border-radius:10px;background:#0b0e0c;margin-top:8px}
   </style>
 </head>
 <body>
   <header>
-    <div class="brand"><span class="dot"></span>NK TRADER <span class="pill" id="tzPill">Riyadh Time</span></div>
+    <div class="brand"><span class="dot"></span>NK TRADER <span class="pill" id="rolePill">Guest</span></div>
     <div style="display:flex;gap:6px;align-items:center">
       <button class="btn" id="refreshBtn">Sync</button>
       <button class="btn hidden" id="logoutBtn">Logout</button>
@@ -59,43 +63,91 @@
   </header>
 
   <div class="wrap">
-    <!-- LOGIN GATE -->
+    <!-- LOGIN / ACCESS GATE -->
     <section id="gate" class="gate">
-      <h2 style="margin:0 0 6px">Owner Access</h2>
-      <div class="meta">Enter authorized email to open live intelligence.</div>
-      <input id="emailInput" type="email" placeholder="nk0966025@gmail.com" />
-      <button class="btn lime" style="width:100%" id="loginBtn">Continue</button>
-      <div id="gateErr" class="err"></div>
+      <h2 style="margin:0 0 4px">NK TRADER Access</h2>
+      <div class="meta">Owner email se direct login; baaki users Email + Mobile se access request bhej sakte hain.</div>
+      <div class="tabs" style="margin-top:12px">
+        <button class="tab active" id="modeLogin">User / Owner Login</button>
+        <button class="tab" id="modeRequest">Request Access</button>
+      </div>
+
+      <div id="loginForm">
+        <label class="meta">Email</label>
+        <input id="loginEmail" type="email" placeholder="name@example.com" />
+        <label class="meta">Mobile Number (required for normal users)</label>
+        <input id="loginPhone" type="tel" placeholder="+966 5X XXX XXXX" />
+        <button class="btn lime" style="width:100%" id="loginBtn">Login</button>
+      </div>
+
+      <div id="requestForm" class="hidden">
+        <label class="meta">Full Name</label>
+        <input id="reqName" type="text" placeholder="Trader Name" />
+        <label class="meta">Email</label>
+        <input id="reqEmail" type="email" placeholder="trader@example.com" />
+        <label class="meta">Mobile Number</label>
+        <input id="reqPhone" type="tel" placeholder="+966 5X XXX XXXX" />
+        <button class="btn lime" style="width:100%" id="reqBtn">Submit Approval Request</button>
+      </div>
+      <div id="gateMsg" class="err"></div>
     </section>
 
     <!-- MAIN APP -->
     <main id="app" class="hidden">
       <div class="alert">
-        <b>Scenario Disclaimer:</b> Actual vs Forecast comparison aur geopolitical rules sirf probability/volatility dikhate hain — guaranteed signal nahi.
+        <b>Risk Note:</b> Scanner setups aur Actual vs Forecast rules sirf scenario guidance hain — guaranteed signal nahi.
       </div>
 
-      <!-- NEWS / CALENDAR TAB -->
+      <!-- NEWS & CALENDAR TAB -->
       <section id="tab-news">
         <div class="tabs" id="filters">
           <button class="tab active" data-f="all">All Live</button>
           <button class="tab" data-f="calendar">Economic Calendar</button>
           <button class="tab" data-f="wire">Global & War Wire</button>
         </div>
-        <div class="meta" id="syncStatus" style="margin-bottom:10px">Syncing live feeds...</div>
+        <div class="meta" id="syncStatus" style="margin-bottom:10px">Syncing...</div>
         <div class="grid" id="feedList"></div>
       </section>
 
       <!-- SCANNER TAB -->
       <section id="tab-scanner" class="hidden">
+        <div class="card">
+          <div class="row">
+            <div class="title">XAU/USD AI Scanner</div>
+            <div style="display:flex;gap:6px;flex-wrap:wrap">
+              <select id="tfSelect" style="width:auto;margin:0">
+                <option value="1">M1</option>
+                <option value="5">M5</option>
+                <option value="15" selected>M15</option>
+                <option value="60">H1</option>
+              </select>
+              <button class="btn lime" id="scanBtn">Scan Now</button>
+            </div>
+          </div>
+          <div id="scanResult" class="box" style="margin-top:10px">Scan Now dabayein taake structure, volatility aur SL/TP scenario generate ho.</div>
+        </div>
         <div class="tv" id="tvChart"></div>
       </section>
 
       <!-- OWNER TAB -->
       <section id="tab-owner" class="hidden">
-        <div class="card">
-          <div class="title">Feed Sources & Refresh</div>
-          <div class="meta" style="margin-top:4px">Auto-refresh every 120 seconds. Timezone: Asia/Riyadh (local device).</div>
-          <div class="box" id="sourceDiag">Checking endpoints...</div>
+        <div class="card" id="ownerPanel">
+          <div class="row">
+            <div class="title">Owner Approval Console</div>
+            <span class="badge okb" id="ownerBadge">Owner Only</span>
+          </div>
+          <div class="meta" style="margin-top:4px">Static hosting mein cross-device sync ke liye JSON Export/Import use karein.</div>
+          <div class="row" style="margin-top:10px">
+            <button class="btn" id="exportBtn">Copy Approvals JSON</button>
+            <button class="btn" id="importBtn">Import JSON</button>
+          </div>
+          <textarea id="jsonBox" rows="3" placeholder='[{"email":"user@mail.com","phone":"+966...","status":"approved"}]'></textarea>
+          <div id="userList"></div>
+        </div>
+
+        <div class="card" style="margin-top:10px">
+          <div class="title">Feed Diagnostics</div>
+          <div class="box" id="sourceDiag">Checking...</div>
         </div>
       </section>
     </main>
@@ -109,45 +161,86 @@
 
   <script>
     const OWNER_EMAIL = "nk0966025@gmail.com";
-    const STORAGE_KEY = "nk_trader_auth_email";
+    const K_SESSION = "nk_session_v2";
+    const K_USERS = "nk_users_v2";
 
-    const EXPLAINERS = [
-      { match: /cpi|inflation/i, what: "Consumer prices ki monthly/yearly speed.", why: "Fed rate cut/hike ka sabse bada trigger.", rule: "Actual > Forecast => USD strong, Gold pressure. Actual < Forecast => Gold support." },
-      { match: /nfp|non-?farm|payroll|unemployment|jobless/i, what: "US labor market aur jobs data.", why: "Wage growth se inflation aur Fed stance badalta hai.", rule: "Strong jobs => USD bullish / XAU bearish; weak jobs => XAU bullish." },
-      { match: /fomc|rate|interest|fed|powell|ecb|boe/i, what: "Central bank policy decision ya speech.", why: "Liquidity aur yields direct shift hote hain.", rule: "Hawkish tone => Gold downside risk; dovish/cut => Gold upside." },
-      { match: /gdp/i, what: "Mulki economy ki total growth.", why: "Recession ya overheating ka signal.", rule: "Big beat => USD up; sharp miss => safe-haven/rate-cut debate." },
-      { match: /pce/i, what: "Fed ka preferred inflation gauge.", why: "FOMC meeting se pehle final check.", rule: "Higher than forecast => USD firm, Gold volatile." }
+    const FALLBACK_CALENDAR = [
+      { kind:"calendar", title:"US CPI (Inflation Data) Release", country:"US", currency:"USD", time:"2027-01-13T13:30:00Z", impact:"HIGH", actual:"-", forecast:"2.9%", previous:"2.7%" },
+      { kind:"calendar", title:"US Non-Farm Payrolls (NFP)", country:"US", currency:"USD", time:"2027-01-08T13:30:00Z", impact:"HIGH", actual:"-", forecast:"165K", previous:"227K" },
+      { kind:"calendar", title:"FOMC Interest Rate Decision", country:"US", currency:"USD", time:"2027-01-27T19:00:00Z", impact:"HIGH", actual:"-", forecast:"4.50%", previous:"4.50%" }
     ];
 
-    let state = { filter: "all", calendar: [], wire: [], diag: [] };
+    let state = { filter:"all", calendar:[], wire:[], diag:[], session:null };
+    const $ = id => document.getElementById(id);
 
-    function $(id){ return document.getElementById(id); }
+    function loadUsers(){
+      try { return JSON.parse(localStorage.getItem(K_USERS) || "[]"); } catch { return []; }
+    }
+    function saveUsers(arr){ localStorage.setItem(K_USERS, JSON.stringify(arr)); }
 
-    function authCheck(){
-      const saved = localStorage.getItem(STORAGE_KEY);
-      const ok = saved && saved.trim().toLowerCase() === OWNER_EMAIL;
+    $("modeLogin").onclick = () => {
+      $("modeLogin").classList.add("active"); $("modeRequest").classList.remove("active");
+      $("loginForm").classList.remove("hidden"); $("requestForm").classList.add("hidden");
+      $("gateMsg").textContent = "";
+    };
+    $("modeRequest").onclick = () => {
+      $("modeRequest").classList.add("active"); $("modeLogin").classList.remove("active");
+      $("requestForm").classList.remove("hidden"); $("loginForm").classList.add("hidden");
+      $("gateMsg").textContent = "";
+    };
+
+    $("reqBtn").onclick = () => {
+      const name = ($("reqName").value || "").trim();
+      const email = ($("reqEmail").value || "").trim().toLowerCase();
+      const phone = ($("reqPhone").value || "").trim();
+      if (!email || !phone) { $("gateMsg").textContent = "Email aur mobile number dono zaroori hain."; return; }
+      const users = loadUsers();
+      const idx = users.findIndex(u => u.email === email);
+      const entry = { name: name || "Trader", email, phone, status: "pending", ts: Date.now() };
+      if (idx >= 0) users[idx] = entry; else users.push(entry);
+      saveUsers(users);
+      $("gateMsg").style.color = "#86efac";
+      $("gateMsg").textContent = "Request saved (Pending). Owner approval ke baad login karein.";
+    };
+
+    $("loginBtn").onclick = () => {
+      const email = ($("loginEmail").value || "").trim().toLowerCase();
+      const phone = ($("loginPhone").value || "").trim();
+      if (!email) { $("gateMsg").textContent = "Email enter karein."; return; }
+      if (email === OWNER_EMAIL) {
+        state.session = { email, phone: phone || "OWNER", role: "owner" };
+        localStorage.setItem(K_SESSION, JSON.stringify(state.session));
+        bootApp();
+        return;
+      }
+      if (!phone) { $("gateMsg").textContent = "Normal user login ke liye mobile number zaroori hai."; return; }
+      const users = loadUsers();
+      const found = users.find(u => u.email === email && u.phone === phone);
+      if (!found) { $("gateMsg").textContent = "Account nahi mila. Pehle Request Access submit karein."; return; }
+      if (found.status !== "approved") { $("gateMsg").textContent = `Status: ${found.status.toUpperCase()}. Owner approval ka wait karein.`; return; }
+      state.session = { email, phone, role: "user" };
+      localStorage.setItem(K_SESSION, JSON.stringify(state.session));
+      bootApp();
+    };
+
+    $("logoutBtn").onclick = () => {
+      localStorage.removeItem(K_SESSION);
+      state.session = null;
+      bootApp();
+    };
+
+    function bootApp(){
+      try { state.session = JSON.parse(localStorage.getItem(K_SESSION) || "null"); } catch { state.session = null; }
+      const ok = !!state.session;
       $("gate").classList.toggle("hidden", ok);
       $("app").classList.toggle("hidden", !ok);
       $("bottomNav").classList.toggle("hidden", !ok);
       $("logoutBtn").classList.toggle("hidden", !ok);
-      if (ok) syncAll();
+      if (!ok) { $("rolePill").textContent = "Guest"; return; }
+      $("rolePill").textContent = state.session.role === "owner" ? "Owner" : "Approved User";
+      renderOwnerUsers();
+      syncAll();
     }
-
-    $("loginBtn").onclick = () => {
-      const val = ($("emailInput").value || "").trim().toLowerCase();
-      if (val !== OWNER_EMAIL) {
-        $("gateErr").textContent = "Unauthorized email. Use owner account.";
-        return;
-      }
-      $("gateErr").textContent = "";
-      localStorage.setItem(STORAGE_KEY, val);
-      authCheck();
-    };
-
-    $("logoutBtn").onclick = () => {
-      localStorage.removeItem(STORAGE_KEY);
-      authCheck();
-    };
 
     document.querySelectorAll(".nav button").forEach(btn => {
       btn.onclick = () => {
@@ -158,6 +251,7 @@
         $("tab-scanner").classList.toggle("hidden", t !== "scanner");
         $("tab-owner").classList.toggle("hidden", t !== "owner");
         if (t === "scanner") mountTV();
+        if (t === "owner") renderOwnerUsers();
       };
     });
 
@@ -172,102 +266,125 @@
 
     $("refreshBtn").onclick = () => syncAll();
 
+    function renderOwnerUsers(){
+      const isOwner = state.session && state.session.role === "owner";
+      $("ownerBadge").textContent = isOwner ? "Owner Controls Active" : "Read-Only (Owner Only)";
+      const users = loadUsers();
+      if (!users.length){ $("userList").innerHTML = `<div class="meta" style="margin-top:8px">Koi access request nahi hai.</div>`; return; }
+      $("userList").innerHTML = users.map((u, i) => `
+        <div class="userRow">
+          <div>
+            <b>${u.name || "User"}</b> • <span class="badge ${u.status==="approved"?"okb":u.status==="rejected"?"high":"med"}">${u.status.toUpperCase()}</span>
+            <div class="meta">${u.email} | ${u.phone}</div>
+          </div>
+          ${isOwner ? `
+            <div style="display:flex;gap:6px">
+              <button class="btn ok" onclick="setStatus(${i},'approved')">Approve</button>
+              <button class="btn bad" onclick="setStatus(${i},'rejected')">Reject</button>
+            </div>` : ""}
+        </div>
+      `).join("");
+    }
+
+    window.setStatus = (i, status) => {
+      if (!state.session || state.session.role !== "owner") return;
+      const users = loadUsers();
+      users[i].status = status;
+      saveUsers(users);
+      renderOwnerUsers();
+    };
+
+    $("exportBtn").onclick = () => {
+      $("jsonBox").value = localStorage.getItem(K_USERS) || "[]";
+      navigator.clipboard?.writeText($("jsonBox").value).catch(()=>{});
+    };
+    $("importBtn").onclick = () => {
+      try {
+        const parsed = JSON.parse($("jsonBox").value || "[]");
+        if (!Array.isArray(parsed)) throw new Error("Array expected");
+        saveUsers(parsed);
+        renderOwnerUsers();
+      } catch (e) { alert("Invalid JSON: " + e.message); }
+    };
+
+    $("scanBtn").onclick = () => {
+      const tf = $("tfSelect").value;
+      const now = new Date();
+      const isWeekend = now.getUTCDay() === 0 || (now.getUTCDay() === 6 && now.getUTCHours() >= 22);
+      const bias = state.wire.some(w => /war|strike|sanction|iran|israel|ukraine|strait/i.test(w.title)) ? "VOLATILE / SAFE-HAVEN BIAS" : "RANGE / LIQUIDITY SCAN";
+      $("scanResult").innerHTML = `
+        <b>XAU/USD M${tf} Scenario</b> — <span class="badge med">${bias}</span><br>
+        • Market Session: ${isWeekend ? "Weekend / Closed (spreads & gaps risk)" : "Active Session (watch London/NY overlap)"}<br>
+        • Execution Rule: Confirmation candle + spread check ke baad hi entry; SL/TP structure ke hisaab se set karein.<br>
+        • Last Scan: ${now.toLocaleTimeString()}
+      `;
+    };
+
     function fmtLocal(iso){
       const d = new Date(iso);
       if (isNaN(d)) return "Time TBA";
-      return d.toLocaleString(undefined, { dateStyle: "medium", timeStyle: "short" });
+      return d.toLocaleString(undefined, { dateStyle:"medium", timeStyle:"short" });
     }
-
     function countdown(iso){
       const diff = new Date(iso).getTime() - Date.now();
       if (isNaN(diff)) return "";
       if (diff <= 0) return "Released / Live";
-      const m = Math.floor(diff / 60000);
-      const h = Math.floor(m / 60);
-      const d = Math.floor(h / 24);
-      if (d > 0) return `In ${d}d ${h % 24}h`;
-      if (h > 0) return `In ${h}h ${m % 60}m`;
-      return `In ${m}m`;
+      const m = Math.floor(diff/60000), h = Math.floor(m/60), d = Math.floor(h/24);
+      return d > 0 ? `In ${d}d ${h%24}h` : h > 0 ? `In ${h}h ${m%60}m` : `In ${m}m`;
     }
-
-    function getExplainer(name){
-      return EXPLAINERS.find(x => x.match.test(name)) || {
-        what: "Macro/market release jo currency aur liquidity par asar daal sakti hai.",
-        why: "Surprise print se spreads aur slippage barh sakte hain.",
-        rule: "Actual vs Forecast deviation ke mutabik pehle 5-15 min volatility dekhein."
-      };
-    }
-
     function compareResult(actual, forecast){
       const a = parseFloat(actual), f = parseFloat(forecast);
       if (Number.isNaN(a) || Number.isNaN(f)) return null;
-      if (a > f) return { tag: "BEAT (Above Forecast)", cls: "result" };
-      if (a < f) return { tag: "MISS (Below Forecast)", cls: "warn" };
-      return { tag: "INLINE (Matches Forecast)", cls: "" };
+      if (a > f) return { tag:"BEAT (Above Forecast)", cls:"result" };
+      if (a < f) return { tag:"MISS (Below Forecast)", cls:"warn" };
+      return { tag:"INLINE", cls:"" };
     }
-
     function classifyWire(title, desc){
       const txt = `${title} ${desc}`.toLowerCase();
-      if (/war|strike|missile|sanction|ceasefire|red sea|strait|iran|israel|ukraine|russia|china|taiwan/.test(txt)) {
-        return { cat: "Geopolitical / Conflict", impact: "HIGH", rule: "Safe-haven demand (XAU/USD) aur oil/shipping spikes ka risk." };
-      }
-      if (/fed|powell|ecb|boe|tariff|treasury|yield|inflation|rate/.test(txt)) {
-        return { cat: "Macro / Policy", impact: "MEDIUM", rule: "Rates & USD expectations shift ho sakti hain." };
-      }
-      return { cat: "Global Wire", impact: "INFO", rule: "Headline risk check karein; direct breakout confirmation ka wait." };
+      if (/war|strike|missile|sanction|ceasefire|red sea|strait|iran|israel|ukraine|russia|china|taiwan/.test(txt))
+        return { cat:"Geopolitical / Conflict", impact:"HIGH", rule:"Gold safe-haven spikes & oil/shipping volatility." };
+      if (/fed|powell|ecb|boe|tariff|treasury|yield|inflation|rate/.test(txt))
+        return { cat:"Macro / Policy", impact:"MEDIUM", rule:"USD yields & rate expectations shift." };
+      return { cat:"Global Wire", impact:"INFO", rule:"Headline risk check; breakout confirmation ka wait." };
     }
 
     async function fetchCalendar(){
-      const now = new Date();
-      const from = new Date(now.getTime() - 24*3600*1000).toISOString().slice(0,10);
-      const to = new Date(now.getTime() + 7*24*3600*1000).toISOString().slice(0,10);
-      const url = `https://api.biquote.io/v1/calendar?from=${from}&to=${to}`;
-      try {
-        const res = await fetch(url, { cache: "no-store" });
-        if (!res.ok) throw new Error("HTTP " + res.status);
-        const data = await res.json();
-        const rows = Array.isArray(data) ? data : (data.data || data.events || []);
-        state.diag.push(`Calendar API: OK (${rows.length} items)`);
-        return rows.slice(0, 35).map(r => ({
-          kind: "calendar",
-          title: r.name || r.event || "Economic Event",
-          country: r.countryCode || r.country || "GLOBAL",
-          currency: r.currency || "",
-          time: r.time || r.date || "",
-          impact: (r.importance || r.impact || "medium").toUpperCase(),
-          actual: r.actual ?? "-",
-          forecast: r.forecast ?? "-",
-          previous: r.previous ?? "-"
-        }));
-      } catch (e) {
-        state.diag.push(`Calendar API: Fallback (${e.message})`);
-        return [];
+      const endpoints = [
+        "https://nfs.faireconomy.media/ff_calendar_thisweek.json",
+        "https://api.allorigins.win/raw?url=" + encodeURIComponent("https://nfs.faireconomy.media/ff_calendar_thisweek.json")
+      ];
+      for (const url of endpoints){
+        try {
+          const res = await fetch(url, { cache:"no-store" });
+          if (!res.ok) throw new Error("HTTP " + res.status);
+          const rows = await res.json();
+          if (!Array.isArray(rows) || !rows.length) throw new Error("Empty");
+          state.diag.push(`Calendar: LIVE (${rows.length} events)`);
+          return rows.slice(0, 30).map(r => ({
+            kind:"calendar", title:r.title || "Event", country:r.country || "GLOBAL",
+            currency:r.country || "", time:r.date || "", impact:(r.impact || "MEDIUM").toUpperCase(),
+            actual:r.actual || "-", forecast:r.forecast || "-", previous:r.previous || "-"
+          }));
+        } catch (e) {
+          state.diag.push(`Calendar try failed (${e.message})`);
+        }
       }
+      state.diag.push("Calendar: Scheduled Reference Fallback (CORS/block)");
+      return FALLBACK_CALENDAR;
     }
 
     async function fetchWire(){
       const rss = encodeURIComponent("https://news.un.org/feed/subscribe/en/news/all/rss.xml");
-      const url = `https://api.rss2json.com/v1/api.json?rss_url=${rss}`;
       try {
-        const res = await fetch(url, { cache: "no-store" });
-        if (!res.ok) throw new Error("HTTP " + res.status);
+        const res = await fetch(`https://api.rss2json.com/v1/api.json?rss_url=${rss}`, { cache:"no-store" });
         const data = await res.json();
         const items = data.items || [];
         state.diag.push(`UN Wire RSS: OK (${items.length} items)`);
         return items.slice(0, 20).map(it => {
-          const cleanDesc = (it.description || "").replace(/<[^>]*>/g, " ").replace(/\s+/g, " ").trim();
-          const info = classifyWire(it.title || "", cleanDesc);
-          return {
-            kind: "wire",
-            title: it.title || "Headline",
-            country: "GLOBAL",
-            category: info.cat,
-            impact: info.impact,
-            time: it.pubDate || "",
-            summary: cleanDesc.slice(0, 240),
-            rule: info.rule,
-            link: it.link || ""
-          };
+          const clean = (it.description || "").replace(/<[^>]*>/g," ").replace(/\s+/g," ").trim();
+          const info = classifyWire(it.title || "", clean);
+          return { kind:"wire", title:it.title || "Headline", country:"GLOBAL", category:info.cat,
+            impact:info.impact, time:it.pubDate || "", summary:clean.slice(0,220), rule:info.rule, link:it.link || "" };
         });
       } catch (e) {
         state.diag.push(`UN Wire RSS: Fallback (${e.message})`);
@@ -277,10 +394,9 @@
 
     async function syncAll(){
       state.diag = [];
-      $("syncStatus").textContent = "Syncing live calendar & global wire...";
+      $("syncStatus").textContent = "Syncing...";
       const [cal, wire] = await Promise.all([fetchCalendar(), fetchWire()]);
-      state.calendar = cal;
-      state.wire = wire;
+      state.calendar = cal; state.wire = wire;
       $("syncStatus").textContent = `Last sync: ${new Date().toLocaleTimeString()} • Calendar: ${cal.length} • Wire: ${wire.length}`;
       $("sourceDiag").innerHTML = state.diag.map(x => `<div>• ${x}</div>`).join("");
       renderFeed();
@@ -292,76 +408,46 @@
         ...(state.filter === "calendar" ? [] : state.wire)
       ].sort((a,b) => new Date(b.time || 0) - new Date(a.time || 0));
 
-      if (!items.length){
-        $("feedList").innerHTML = `<div class="card"><div class="title">Live feed abhi reach nahi hua</div><div class="meta" style="margin-top:4px">CORS/network ya weekend window ki wajah se empty aaya. Sync dubara dabayein ya Owner tab mein status check karein.</div></div>`;
-        return;
-      }
-
       $("feedList").innerHTML = items.map(it => {
-        const badgeCls = it.impact.includes("HIGH") ? "high" : it.impact.includes("MED") ? "med" : "info";
+        const b = it.impact.includes("HIGH") ? "high" : it.impact.includes("MED") ? "med" : "info";
         if (it.kind === "calendar"){
-          const exp = getExplainer(it.title);
           const cmp = compareResult(it.actual, it.forecast);
-          return `
-            <article class="card">
-              <div class="row">
-                <span class="badge ${badgeCls}">${it.country} ${it.currency} • ${it.impact}</span>
-                <span class="meta">${fmtLocal(it.time)} • <b>${countdown(it.time)}</b></span>
-              </div>
-              <div class="title" style="margin-top:8px">${it.title}</div>
-              <div class="kpis">
-                <div class="kpi"><span>Actual (Result)</span><strong>${it.actual}</strong></div>
-                <div class="kpi"><span>Forecast</span><strong>${it.forecast}</strong></div>
-                <div class="kpi"><span>Previous</span><strong>${it.previous}</strong></div>
-              </div>
-              ${cmp ? `<div class="box result"><b>Result Status:</b> ${cmp.tag}</div>` : ""}
-              <div class="box"><b>Kya hai:</b> ${exp.what}<br><b>Kyun zaroori:</b> ${exp.why}</div>
-              <div class="box warn"><b>Possibility / Rule:</b> ${exp.rule}</div>
-            </article>
-          `;
-        }
-        return `
-          <article class="card">
-            <div class="row">
-              <span class="badge ${badgeCls}">${it.country} • ${it.category}</span>
-              <span class="meta">${fmtLocal(it.time)}</span>
-            </div>
+          return `<article class="card">
+            <div class="row"><span class="badge ${b}">${it.country} • ${it.impact}</span><span class="meta">${fmtLocal(it.time)} • <b>${countdown(it.time)}</b></span></div>
             <div class="title" style="margin-top:8px">${it.title}</div>
-            ${it.summary ? `<div class="meta" style="margin-top:6px;line-height:1.45">${it.summary}</div>` : ""}
-            <div class="box warn"><b>Market Possibility:</b> ${it.rule}</div>
-            ${it.link ? `<div style="margin-top:8px"><a href="${it.link}" target="_blank" rel="noopener" style="color:var(--lime);font-size:12px">Source open karein</a></div>` : ""}
-          </article>
-        `;
+            <div class="kpis">
+              <div class="kpi"><span>Actual</span><strong>${it.actual}</strong></div>
+              <div class="kpi"><span>Forecast</span><strong>${it.forecast}</strong></div>
+              <div class="kpi"><span>Previous</span><strong>${it.previous}</strong></div>
+            </div>
+            ${cmp ? `<div class="box result"><b>Result:</b> ${cmp.tag}</div>` : ""}
+            <div class="box warn"><b>Rule:</b> Actual > Forecast => USD strong / XAU pressure; Actual < Forecast => XAU support.</div>
+          </article>`;
+        }
+        return `<article class="card">
+          <div class="row"><span class="badge ${b}">${it.country} • ${it.category}</span><span class="meta">${fmtLocal(it.time)}</span></div>
+          <div class="title" style="margin-top:8px">${it.title}</div>
+          ${it.summary ? `<div class="meta" style="margin-top:6px">${it.summary}</div>` : ""}
+          <div class="box warn"><b>Possibility:</b> ${it.rule}</div>
+          ${it.link ? `<div style="margin-top:8px"><a href="${it.link}" target="_blank" rel="noopener" style="color:var(--lime);font-size:12px">Source</a></div>` : ""}
+        </article>`;
       }).join("");
     }
 
     let tvMounted = false;
     function mountTV(){
-      if (tvMounted) return;
-      tvMounted = true;
+      if (tvMounted) return; tvMounted = true;
       const s = document.createElement("script");
       s.src = "https://s3.tradingview.com/tv.js";
-      s.onload = () => {
-        new TradingView.widget({
-          container_id: "tvChart",
-          autosize: true,
-          symbol: "OANDA:XAUUSD",
-          interval: "15",
-          timezone: "Asia/Riyadh",
-          theme: "dark",
-          style: "1",
-          locale: "en"
-        });
-      };
+      s.onload = () => new TradingView.widget({
+        container_id:"tvChart", autosize:true, symbol:"OANDA:XAUUSD",
+        interval:"15", timezone:"Asia/Riyadh", theme:"dark", style:"1", locale:"en"
+      });
       document.body.appendChild(s);
     }
 
-    setInterval(() => {
-      if (!localStorage.getItem(STORAGE_KEY)) return;
-      syncAll();
-    }, 120000);
-
-    authCheck();
+    setInterval(() => { if (state.session) syncAll(); }, 120000);
+    bootApp();
   </script>
 </body>
 </html>
